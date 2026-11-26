@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         web:[ 
         __DIR__.'/../routes/web.php',
         __DIR__.'/../routes/studyroom.php',
+        __DIR__.'/../routes/rentroom.php',
         // QUI AGGIUNGI IL NOME DELLA ROTTA DEL TUO MODULO (IL FILE CREATO DENTRO LA CARTELLA routes)
         ],
         commands: __DIR__.'/../routes/console.php',
@@ -44,6 +45,14 @@ return Application::configure(basePath: dirname(__DIR__))
                         ? redirect()->back()
                         : redirect()->route('studyroom.home');
                 }
+                // Se la rotta rifiutata apparteneva al modulo RentRoom
+                if ($request->is('rentroom*')) {
+                    // Tenta di tornare indietro se esiste un referrer valido, 
+                    // altrimenti rimandalo espressamente alla Home di RentRoom
+                    return redirect()->back()->getTargetUrl() !== url('/')
+                        ? redirect()->back()
+                        : redirect()->route('rentroom.home');
+                }
 
                 // Fallback di default per il resto della piattaforma
                 return redirect('/');
@@ -59,6 +68,13 @@ return Application::configure(basePath: dirname(__DIR__))
                     return redirect()->back()->getTargetUrl() !== url('/')
                         ? redirect()->back()
                         : redirect()->route('studyroom.home');
+                }
+                // Se si trova dentro il modulo RentRoom
+                if ($request->is('rentroom*')) {
+                    // Restituisce una vista Blade personalizzata per RentRoom con il codice HTTP 404
+                    return redirect()->back()->getTargetUrl() !== url('/')
+                        ? redirect()->back()
+                        : redirect()->route('rentroom.home');
                 }
             }
         });

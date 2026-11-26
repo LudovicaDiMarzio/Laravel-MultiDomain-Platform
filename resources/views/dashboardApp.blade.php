@@ -22,6 +22,7 @@
                 <div class="dropdown-content">
                     <!-- Qui richiami le rotte con i nomi prefissati che abbiamo sistemato! -->
                     <a href="{{ route('studyroom.home') }}" class="dropdown-item">Studyroom</a>
+                    <a href="{{ route('rentroom.home') }}" class="dropdown-item">RentRoom</a>
                 </div>
             </li>
             
