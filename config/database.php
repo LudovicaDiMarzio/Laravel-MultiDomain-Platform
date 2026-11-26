@@ -64,6 +64,27 @@ return [
             ]) : [],
         ],
 
+        // RENTROOM: connessione al database dedicato del modulo rentroom
+        'rentroom' => [
+            'driver' => 'mysql',
+            'url' => env('DB_URL_RENTROOM'),
+            'host' => env('DB_HOST_RENTROOM', '127.0.0.1'),
+            'port' => env('DB_PORT_RENTROOM', '3306'),
+            'database' => env('DB_DATABASE_RENTROOM', 'rentroom_laravel'),
+            'username' => env('DB_USERNAME_RENTROOM', 'root'),
+            'password' => env('DB_PASSWORD_RENTROOM', ''),
+            'unix_socket' => env('DB_SOCKET_RENTROOM', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+            'options' => extension_loaded('pdo_mysql') ? array_filter([
+                Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+            ]) : [],
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),
