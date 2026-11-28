@@ -53,6 +53,12 @@ return [
             'provider' => 'amministratori',
         ],
 
+        // GUARDS PER RENTROOM
+        'rentroom' => [
+            'driver'=> 'session',
+            'provider' => 'rentroom_utenti', // Punta al provider per gli utenti di RentRoom
+        ],
+
         // AGGIUNGI QUI ULTERIORI GUARDS
     ],
 
@@ -90,6 +96,12 @@ return [
             'model' => App\Models\studyroom\Amministratore::class,
         ],
 
+        // PROVIDERS PER RENTROOM
+        'rentroom_utenti' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\RentRoom\Utente::class, // Punta al Model per gli utenti di RentRoom
+        ],
+        
         // AGGIUNGI QUI ULTERIORI PROVIDERS
     ],
 
