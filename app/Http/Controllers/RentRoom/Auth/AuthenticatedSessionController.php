@@ -46,16 +46,15 @@ class AuthenticatedSessionController extends Controller
 
     /**
      * Esegue il logout dal modulo RentRoom.
-     * Rispetto a Breeze non invalida l'intera sessione: le sessioni dei moduli non sono ancora 
-     * separate; invalidarla disconnetterebbe l'utente anche da StudyRoom.
-     * Il logout() del guard rimuove solo il login "rentroom". 
-     * Da rivedere se verrà implementato il middleware che separa le sessioni.
+     * Invalida l'intera sessione di RentRoom: grazie al cookie dedicato
+     * (vedi SessionePerModulo) non tocca la sessione degli altri moduli.
      */
-    // TODO
     public function destroy(Request $request): RedirectResponse
     {
         Auth::guard('rentroom')->logout();
 
+        // Svuota la sessione e ne genera una nuova, come nello standard Breeze.
+        $request->session()->invalidate();
         // Nuovo token CSRF, così i vecchi form aperti non sono più validi.
         $request->session()->regenerateToken();
 
