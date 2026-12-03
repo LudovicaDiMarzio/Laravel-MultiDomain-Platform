@@ -55,6 +55,13 @@ export default defineConfig({
                 'resources/js/components/popup.js',
 
 
+                // RENTROOM:
+
+                // css RentRoom
+                'resources/css/rentroom/styleAuth.css',
+
+                // js RentRoom
+                'resources/js/rentroom/auth.js',
                 
                 // aggiungi qui i tuoi file css e js
                 
