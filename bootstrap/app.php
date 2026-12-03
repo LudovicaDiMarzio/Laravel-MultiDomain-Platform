@@ -28,8 +28,29 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(function (Request $request) {
             if($request->is('studyroom/*')) {return route('studyroom.login');}
 
+            // RENTROOM: gli ospiti che aprono una pagina protetta del modulo vanno al suo login.
+            if($request->is('rentroom/*')) {return route('rentroom.login');}
+
             return route('login');
         });
+
+        // RENTROOM: dove mandare chi è GIÀ loggato e apre una pagina "per ospiti" (es. il login).
+        // Laravel, di base, lo manda alla rotta "dashboard" (la home della piattaforma, "/").
+        // Qui RentRoom torna alla propria home; per gli altri moduli resta lo stesso comportamento.
+        $middleware->redirectUsersTo(function (Request $request) {
+            if($request->is('rentroom/*')) {return route('rentroom.home');}
+
+            return \Illuminate\Support\Facades\Route::has('dashboard')
+                ? route('dashboard')
+                : '/';
+        });
+
+        // RENTROOM: sessione separata per modulo (cookie dedicato).
+        // Va in testa al gruppo "web" perché deve girare prima di StartSession.
+        // L'elenco dei moduli da separare è dentro la classe (costante MODULI).
+        $middleware->web(prepend: [
+            \App\Http\Middleware\SessionePerModulo::class,
+        ]);
     })
    
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -71,7 +92,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 }
                 // Se si trova dentro il modulo RentRoom
                 if ($request->is('rentroom*')) {
-                    // Restituisce una vista Blade personalizzata per RentRoom con il codice HTTP 404
+                    
                     return redirect()->back()->getTargetUrl() !== url('/')
                         ? redirect()->back()
                         : redirect()->route('rentroom.home');
