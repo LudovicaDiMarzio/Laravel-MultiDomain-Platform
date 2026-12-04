@@ -6,8 +6,10 @@ use App\Models\RentRoom\Enums\RuoloUtente;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Notifications\RentRoom\VerificaEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 
-class Utente extends Authenticatable
+class Utente extends Authenticatable implements MustVerifyEmail
 {
     use HasFactory, Notifiable;
 
@@ -47,5 +49,16 @@ class Utente extends Authenticatable
     public function isProprietario(): bool
     {
         return $this->ruolo === RuoloUtente::Proprietario;
+    }
+
+    /**
+     * Invia la mail di verifica dell'indirizzo email.
+     * Sostituisce il comportamento standard per usare la notifica di RentRoom:
+     * quella di Laravel costruisce il link con il nome di rotta "verification.verify",
+     * che appartiene a Studyroom.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new VerificaEmail);
     }
 }

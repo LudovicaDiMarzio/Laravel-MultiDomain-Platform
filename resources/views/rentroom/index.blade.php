@@ -12,6 +12,14 @@
     @if ($utente)
         <p>Accesso eseguito come {{ $utente->nome }} {{ $utente->cognome }} ({{ $utente->ruolo->value }}).</p>
 
+         @if (request('verified'))
+            <p>Email verificata, grazie!</p>
+        @endif
+
+        @unless ($utente->hasVerifiedEmail())
+            <p>Email non ancora verificata. <a href="{{ route('rentroom.verification.notice') }}">Verifica ora</a></p>
+        @endunless
+
         {{-- Il logout è una POST: serve un form con il token CSRF --}}
         <form action="{{ route('rentroom.logout') }}" method="POST">
             @csrf

@@ -3,6 +3,9 @@
 use App\Http\Controllers\RentRoom\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\RentRoom\HomeController;
 use App\Http\Controllers\RentRoom\Auth\RegisteredUserController;
+use App\Http\Controllers\RentRoom\Auth\EmailVerificationNotificationController;
+use App\Http\Controllers\RentRoom\Auth\EmailVerificationPromptController;
+use App\Http\Controllers\RentRoom\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 // Tutte le rotte del modulo RentRoom
@@ -28,12 +31,29 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
         Route::post('register', [RegisteredUserController::class, 'store']);
     });
 
-    // Autenticati. Il logout sta qui e non nel gruppo "verified" che aggiungeremo
-    // con la verifica email, così chi non ha ancora verificato può comunque uscire.
+    // Autenticati (anche se l'email non è ancora verificata).
+    // Il logout sta qui e non nel gruppo "verified", così chi non ha ancora verificato può uscire.
     Route::middleware('auth:rentroom')->group(function () {
-        // Logout
-        Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
-            ->name('logout');
+
+        // Verifica email: pagina di avviso, link firmato ricevuto per mail, reinvio del link.
+        Route::get('verify-email', EmailVerificationPromptController::class)->name('verification.notice');
+
+        // "signed" rifiuta i link manomessi o scaduti; "throttle:6,1" limita a 6 richieste al minuto.
+        Route::get('verify-email/{id}/{hash}', VerifyEmailController::class)
+            ->middleware(['signed', 'throttle:6,1'])
+            ->name('verification.verify');
+
+        Route::post('email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
+            ->middleware('throttle:6,1')
+            ->name('verification.send');
+
+        Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+    });
+
+    // Autenticati E con email verificata. Il parametro di "verified" è la rotta a cui
+    // mandare chi non ha ancora verificato. Qui andranno le pagine protette del modulo.
+    Route::middleware(['auth:rentroom', 'verified:rentroom.verification.notice'])->group(function () {
+        // (nessuna rotta per ora: annunci, appartamenti e profilo arriveranno nelle prossime fette)
     });
 
 });

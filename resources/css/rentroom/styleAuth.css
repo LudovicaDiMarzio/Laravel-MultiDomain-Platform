@@ -186,6 +186,63 @@ form:has(input[name="ruolo"][value="studente"]:checked) .auth-hint {
     display: block;
 }
 
+/* --- Pagine "messaggio" (verifica email, conferme): riquadro centrato con icona --- */
+.auth-centro { text-align: center; }
+
+.auth-testo {
+    margin-bottom: 8px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #7a7a9d;
+}
+
+/* Indirizzo email evidenziato */
+.auth-email {
+    display: inline-block;
+    margin: 12px 0 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--auth-accent);
+    background: #f4f2fc;
+    border: 1px solid var(--auth-border);
+    border-radius: 8px;
+}
+
+/* Messaggio di conferma (es. "link reinviato") */
+.auth-stato {
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #22c55e;
+}
+
+/* Riga "Non hai ricevuto nulla? Invia di nuovo" */
+.auth-reinvio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #7a7a9d;
+}
+
+.auth-reinvio form { display: inline; margin: 0; }
+.auth-esci { margin-top: 18px; }
+
+/* Pulsante che sembra un link: serve per le azioni che sono POST (reinvio, logout) */
+.auth-link {
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--auth-accent);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.auth-link:hover { text-decoration: underline; }
+
 @media (max-width: 480px) {
     .auth-logo { font-size: 1.5rem; }
     .auth-container { padding: 32px 24px; }
