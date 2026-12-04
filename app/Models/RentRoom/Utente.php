@@ -3,7 +3,6 @@
 namespace App\Models\RentRoom;
 
 use App\Models\RentRoom\Enums\RuoloUtente;
-use App\Models\RentRoom\Enums\StatoAbitativo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -17,7 +16,6 @@ class Utente extends Authenticatable
 
     protected $fillable = [
         'ruolo',
-        'stato_abitativo',
         'nome',
         'cognome',
         'email',
@@ -35,7 +33,6 @@ class Utente extends Authenticatable
     {
         return [
             'ruolo' => RuoloUtente::class,
-            'stato_abitativo' => StatoAbitativo::class,
             'data_nascita' => 'date',
             'email_verified_at' => 'datetime',
             'password' => 'hashed',

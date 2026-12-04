@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('utenti', function (Blueprint $table) {
             $table->id();
             $table->string('ruolo'); // studente o proprietario
-            $table->string('stato_abitativo')->nullable(); // (solo per gli studenti) in_cerca o inquilino
             $table->string('nome');
             $table->string('cognome');
             $table->string('email')->unique();
