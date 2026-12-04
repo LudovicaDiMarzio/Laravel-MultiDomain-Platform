@@ -119,6 +119,73 @@ main {
 .auth-switch a { color: var(--auth-accent); font-weight: 600; text-decoration: none; }
 .auth-switch a:hover { text-decoration: underline; }
 
+/* Etichetta sopra un campo o un gruppo di campi.
+   Il margine negativo in basso la avvicina al campo che segue (il campo ha già 22px sopra). */
+.auth-label {
+    margin: 6px 0 -12px;
+    padding-left: 16px;
+    font-size: 13px;
+    color: #7a7a9d;
+}
+
+/* Scelta del ruolo: due pulsanti affiancati al posto dei pallini dei radio. */
+.auth-ruolo {
+    display: flex;
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.auth-ruolo label {
+    position: relative;
+    flex: 1;
+    cursor: pointer;
+}
+
+/* Il radio vero resta nella pagina ma invisibile: così funziona anche con la tastiera. */
+.auth-ruolo input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.auth-ruolo span {
+    display: block;
+    padding: 12px;
+    text-align: center;
+    font-weight: 600;
+    color: #7a7a9d;
+    background: #f4f2fc;
+    border: 2px solid var(--auth-border);
+    border-radius: 45px;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.auth-ruolo label:hover span { border-color: var(--auth-accent); }
+
+.auth-ruolo input:checked + span {
+    color: #fff;
+    background: var(--auth-accent);
+    border-color: var(--auth-accent);
+}
+
+.auth-ruolo input:focus-visible + span {
+    box-shadow: 0 0 0 4px rgba(108, 79, 212, 0.15);
+}
+
+/* Promemoria sotto la scelta del ruolo: compare solo se è selezionato "studente"
+   (valore dell'enum RuoloUtente). :has() lo permette senza JavaScript. */
+.auth-hint {
+    display: none;
+    margin: -12px 0 22px;
+    padding-left: 16px;
+    font-size: 12px;
+    color: #7a7a9d;
+}
+
+form:has(input[name="ruolo"][value="studente"]:checked) .auth-hint {
+    display: block;
+}
+
 @media (max-width: 480px) {
     .auth-logo { font-size: 1.5rem; }
     .auth-container { padding: 32px 24px; }
