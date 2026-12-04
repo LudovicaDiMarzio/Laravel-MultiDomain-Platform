@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\RentRoom\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\RentRoom\HomeController;
+use App\Http\Controllers\RentRoom\Auth\RegisteredUserController;
 use Illuminate\Support\Facades\Route;
 
 // Tutte le rotte del modulo RentRoom
@@ -19,6 +20,12 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
 
         // Invio del form di login
         Route::post('login', [AuthenticatedSessionController::class, 'store']);
+
+        // Form di registrazione
+        Route::get('register', [RegisteredUserController::class, 'create'])->name('register');
+
+        // Invio del form di registrazione
+        Route::post('register', [RegisteredUserController::class, 'store']);
     });
 
     // Autenticati. Il logout sta qui e non nel gruppo "verified" che aggiungeremo

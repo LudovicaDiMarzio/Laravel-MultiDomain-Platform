@@ -61,7 +61,10 @@
 
                 <button class="auth-btn" type="submit">Accedi</button>
 
-                {{-- Il link "Registrati" arriverà con la fetta della registrazione --}}
+                <p class="auth-switch">
+                    Non hai un account? <a href="{{ route('rentroom.register') }}">Registrati</a>
+                </p>
+                                
             </form>
         </div>
 
