@@ -36,8 +36,8 @@ class RegisteredUserController extends Controller
         // di Utente. La password non si cifra qui: lo fa il cast 'hashed' del Model.
         $utente = Utente::create($request->validated());
 
-        // Evento standard di Laravel. Quando Utente implementerà MustVerifyEmail,
-        // partirà da solo l'invio della mail di verifica.
+        // Evento standard di Laravel. Poiché Utente implementa MustVerifyEmail,
+        // parte da solo l'invio della mail di verifica.
         event(new Registered($utente));
 
         Auth::guard('rentroom')->login($utente);
@@ -45,6 +45,7 @@ class RegisteredUserController extends Controller
         // Nuovo ID di sessione dopo il login, come nel login normale (session fixation).
         $request->session()->regenerate();
 
-        return redirect(route('rentroom.home', absolute: false));
+        // Dopo la registrazione si va alla pagina che chiede di verificare l'email.
+        return redirect(route('rentroom.verification.notice', absolute: false));        
     }
 }

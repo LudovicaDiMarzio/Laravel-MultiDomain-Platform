@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Notifications\RentRoom\VerificaEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\RentRoom\ReimpostaPassword;
 
 class Utente extends Authenticatable implements MustVerifyEmail
 {
@@ -60,5 +61,17 @@ class Utente extends Authenticatable implements MustVerifyEmail
     public function sendEmailVerificationNotification(): void
     {
         $this->notify(new VerificaEmail);
+    }
+
+    /**
+     * Invia la mail con il link per reimpostare la password.
+     * Sostituisce il comportamento standard per usare la notifica di RentRoom
+     * (link verso le rotte del modulo, testo in italiano).
+     *
+     * @param  string  $token  token generato dal broker delle password
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ReimpostaPassword($token));
     }
 }

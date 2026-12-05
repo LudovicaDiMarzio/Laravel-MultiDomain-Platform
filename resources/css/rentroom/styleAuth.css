@@ -194,6 +194,7 @@ form:has(input[name="ruolo"][value="studente"]:checked) .auth-hint {
     font-size: 14px;
     line-height: 1.7;
     color: #7a7a9d;
+    text-align: center;
 }
 
 /* Indirizzo email evidenziato */
@@ -215,6 +216,7 @@ form:has(input[name="ruolo"][value="studente"]:checked) .auth-hint {
     font-size: 13px;
     font-weight: 600;
     color: #22c55e;
+    text-align: center;
 }
 
 /* Riga "Non hai ricevuto nulla? Invia di nuovo" */
@@ -242,6 +244,15 @@ form:has(input[name="ruolo"][value="studente"]:checked) .auth-hint {
 }
 
 .auth-link:hover { text-decoration: underline; }
+
+/* Errore generale della pagina, non legato a un campo (es. link di reset scaduto) */
+.auth-errore {
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e74c3c;
+    text-align: center;
+}
 
 @media (max-width: 480px) {
     .auth-logo { font-size: 1.5rem; }

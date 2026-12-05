@@ -6,6 +6,8 @@ use App\Http\Controllers\RentRoom\Auth\RegisteredUserController;
 use App\Http\Controllers\RentRoom\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\RentRoom\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\RentRoom\Auth\VerifyEmailController;
+use App\Http\Controllers\RentRoom\Auth\NewPasswordController;
+use App\Http\Controllers\RentRoom\Auth\PasswordResetLinkController;
 use Illuminate\Support\Facades\Route;
 
 // Tutte le rotte del modulo RentRoom
@@ -29,6 +31,13 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
 
         // Invio del form di registrazione
         Route::post('register', [RegisteredUserController::class, 'store']);
+
+        // Password dimenticata: richiesta del link per mail e scelta della nuova password.
+        // I nomi diventano rentroom.password.* e sono quelli usati dalla notifica ReimpostaPassword.
+        Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+        Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+        Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+        Route::post('reset-password', [NewPasswordController::class, 'store'])->name('password.store');
     });
 
     // Autenticati (anche se l'email non è ancora verificata).
