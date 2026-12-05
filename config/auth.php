@@ -140,6 +140,19 @@ return [
             'throttle' => 60,
         ],
 
+        // RENTROOM: reset password per gli utenti di RentRoom.
+        // "connection" indica il database in cui salvare i token (rentroom_laravel); senza, 
+        // Laravel userebbe il database predefinito, dove non ci sono gli utenti di RentRoom.
+        // La tabella è scritta per esteso (e non con la variabile d'ambiente usata da Studyroom)
+        // così RentRoom non dipende da un'impostazione che cambierebbe anche l'altro modulo.
+        'rentroom_utenti' => [
+            'provider' => 'rentroom_utenti',
+            'connection' => 'rentroom',
+            'table' => 'password_reset_tokens',
+            'expire' => 60,    // minuti di validità del link
+            'throttle' => 60,  // secondi minimi tra due richieste dello stesso utente
+        ]
+
         // AGGIUNGI QUI ULTERIORI RESET PASSWORDS
         
     ],
