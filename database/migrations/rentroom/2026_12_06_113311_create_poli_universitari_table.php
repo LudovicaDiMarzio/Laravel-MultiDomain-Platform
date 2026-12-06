@@ -16,6 +16,10 @@ return new class extends Migration
         Schema::create('poli_universitari', function (Blueprint $table) {
             $table->id();
             $table->string('nome', 100)->unique();
+
+            // Posizione del polo: serve a calcolare la distanza degli appartamenti.
+            $table->decimal('latitudine', 10, 7);
+            $table->decimal('longitudine', 10, 7);
             $table->timestamps();
         });
     }

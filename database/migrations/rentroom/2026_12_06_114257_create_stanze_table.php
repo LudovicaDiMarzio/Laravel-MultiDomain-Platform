@@ -22,6 +22,9 @@ return new class extends Migration
 
             // Quanti letti ci sono nella stanza: 1 singola, 2 doppia, 3 tripla...
             $table->unsignedTinyInteger('posti_letto')->default(1);
+
+            $table->unsignedSmallInteger('superficie')->nullable(); // metri quadri
+
             
             $table->timestamps();
         });

@@ -36,27 +36,27 @@ return new class extends Migration
             $table->string('titolo', 150);
             $table->text('descrizione')->nullable();
 
-            // In euro interi. Nelle offerte è il prezzo (per appartamento, stanza o posto letto,
-            // secondo la tipologia), nelle ricerche è il budget massimo.
+            // In euro interi. Nelle offerte è il prezzo (riferito all'unità affittata), nelle 
+            // ricerche è il budget massimo.
             $table->unsignedInteger('prezzo_mensile')->nullable();
             $table->boolean('spese_incluse')->nullable();
             $table->unsignedInteger('deposito_cauzionale')->nullable();
 
             $table->date('disponibile_dal')->nullable();
-            $table->unsignedTinyInteger('posti_offerti')->nullable(); // quanti posti letto
             $table->unsignedTinyInteger('coinquilini_presenti')->nullable();
 
             // Solo per "ricerca_alloggio": vicino a quale polo universitario si vuole abitare.
-            // Per gli altri tipi la vicinanza al polo è nell'appartamento (appartamenti.polo_id).
-            $table->foreignId('polo_id')->nullable()->constrained('poli_universitari');
+            // Per gli altri tipi la vicinanza si calcola dalle coordinate dell'appartamento.
+            $table->foreignId('polo_preferito_id')->nullable()->constrained('poli_universitari');
 
-            // Data di scadenza dell'annuncio; vuota = senza scadenza.
-            $table->date('scade_il')->nullable();
+            // Data di scadenza dell'annuncio, impostata dal sistema di pubblicazione e rinnovabile dall'autore.
+            // Gli annunci scaduti non compaiono nelle bacheche.
+            $table->date('scade_il');
 
             $table->timestamps();
 
-            // Le query della home e delle bacheche filtrano quasi sempre per tipo e stato.
-            $table->index(['tipo', 'stato']);
+            // Le query della home e delle bacheche filtrano quasi sempre per questi tre campi.
+            $table->index(['tipo', 'stato', 'scade_il']);
         });
     }
 
