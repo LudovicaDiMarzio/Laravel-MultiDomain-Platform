@@ -9,6 +9,7 @@ use Illuminate\Notifications\Notifiable;
 use App\Notifications\RentRoom\VerificaEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Notifications\RentRoom\ReimpostaPassword;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Utente extends Authenticatable implements MustVerifyEmail
 {
@@ -73,5 +74,21 @@ class Utente extends Authenticatable implements MustVerifyEmail
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ReimpostaPassword($token));
+    }
+
+        /**
+     * Gli appartamenti inseriti da questo utente sulla piattaforma.
+     */
+    public function appartamenti(): HasMany
+    {
+        return $this->hasMany(Appartamento::class, 'inserito_da_id');
+    }
+
+    /**
+     * Gli annunci pubblicati da questo utente.
+     */
+    public function annunci(): HasMany
+    {
+        return $this->hasMany(Annuncio::class, 'autore_id');
     }
 }
