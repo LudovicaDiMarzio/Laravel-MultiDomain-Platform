@@ -22,6 +22,8 @@ class RentRoomSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(RentRoomPoliSeeder::class);
+        
         Utente::factory()->count(10)->create(); // Crea 10 utenti di esempio
         Utente::factory()->proprietario()->count(3)->create(); // Crea 3 proprietari di esempio
 

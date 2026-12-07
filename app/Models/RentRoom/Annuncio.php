@@ -28,7 +28,7 @@ class Annuncio extends Model
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'stato' => 'attivo,'
+        'stato' => 'attivo',
     ];
 
     /**
