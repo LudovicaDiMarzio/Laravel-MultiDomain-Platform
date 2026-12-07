@@ -31,5 +31,8 @@ class RentRoomSeeder extends Seeder
         // (password: "password")
         Utente::factory()->create(['email' => 'studente@rentroom.test']);
         Utente::factory()->proprietario()->create(['email' => 'proprietario@rentroom.test']);
+
+        // Annunci di prova (con appartamenti e stanze): richiede gli utenti e i poli già creati
+        $this->call(RentRoomAnnunciSeeder::class);
     }
 }
