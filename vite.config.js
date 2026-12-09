@@ -60,10 +60,12 @@ export default defineConfig({
                 // css RentRoom
                 'resources/css/rentroom/styleAuth.css',
                 'resources/css/rentroom/styleLayout.css',
+                'resources/css/rentroom/styleHome.css',
 
                 // js RentRoom
                 'resources/js/rentroom/auth.js',
                 'resources/js/rentroom/layout.js',
+                'resources/js/rentroom/home.js',
                 
                 // aggiungi qui i tuoi file css e js
                 
