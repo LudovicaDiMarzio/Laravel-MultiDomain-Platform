@@ -57,7 +57,12 @@ class AnnuncioFactory extends Factory
                 'Camera in appartamento condiviso',
                 'Stanza singola in zona tranquilla',
             ]),
-            'descrizione' => 'Annuncio di prova generato automaticamente.',
+            'descrizione' => fake()->randomElement([
+                'Cerco una sistemazione tranquilla, non fumo e studio molto in casa.',
+                'Studente fuori sede, ordinato e disponibile a dividere le spese.',
+                'Cerco una stanza vicino al polo, anche per un periodo breve.',
+                'Appartamento luminoso, ben collegato ai mezzi e vicino ai servizi.',
+            ]),
             'prezzo_mensile' => fake()->numberBetween(200, 400),
             'spese_incluse' => fake()->boolean(),
             'deposito_cauzionale' => fake()->randomElement([null, 200, 300, 400]),
@@ -124,40 +129,55 @@ class AnnuncioFactory extends Factory
     }
 
     /**
-     * Uno studente che vive già in un alloggio cerca un coinquilino (posto letto libero).
+     * Uno studente che vive già in un alloggio cerca un coinquilino: offre una stanza libera
+     * oppure un posto letto in una stanza condivisa.
      */
-    // TODO: chi cerca un coinquilino può offrire anche una stanza non solo un posto letto
     public function ricercaCoinquilino(): static
     {
-        return $this->state(fn () => [
-            'autore_id' => Utente::factory(), // uno studente
+        return $this->state(fn () => array_merge($this->attributiStudente(), [
             'tipo' => TipoAnnuncio::RicercaCoinquilino,
-            'stanza_id' => $this->stanzaConPostiLetto(2, 3),
-            'tipologia' => TipologiaAlloggio::PostoLetto,
-            'titolo' => fake()->randomElement([
-                'Cerco coinquilino per posto letto libero',
-                'Si libera un posto in camera doppia',
+            'titolo' =>fake()->randomElement([
+                'Cerco coinquilino per il mio appartamento',
+                'Si libera un posto nel mio appartamento',
             ]),
-            'prezzo_mensile' => fake()->numberBetween(120, 250),
             'coinquilini_presenti' => fake()->numberBetween(1, 3),
-        ]);
+        ]));
     }
 
     /**
-     * Uno studente lascia la propria stanza e cerca chi subentra: disponibile da una
-     * data futura.
+     * Uno studente lascia la propria stanza o il proprio posto letto e cerca chi subentra: 
+     * disponibile da una data futura.
      */
     public function subentro(): static
     {
-        return $this->state(fn () => [
-            'autore_id' => Utente::factory(), // uno studente
+        return $this->state(fn () => array_merge($this->attributiStudente(), [
             'tipo' => TipoAnnuncio::Subentro,
             'titolo' => fake()->randomElement([
-                'Subentro in stanza singola da marzo',
+                'Subentro da marzo in appartamento condiviso',
                 'Cerco chi subentra nel mio contratto',
             ]),
             'disponibile_dal' => fake()->dateTimeBetween('+1 month', '+6 months'),
-        ]);
+        ]));
+    }
+
+    /**
+     * Parte in comune tra coinquilino e subentro: l'autore è uno studente e l'alloggio è, a caso,
+     * una stanza o un posto letto. Il caso si decide per ogni annuncio generato (la funzione che
+     * chiama questo metodo viene eseguita una volta per annuncio).
+     * 
+     * @return array<string, mixed>
+     */
+    private function attributiStudente(): array
+    {
+        $postoLetto = fake()->boolean();
+
+        return [
+            'autore_id' => Utente::factory(), // uno studente
+            'tipologia' => $postoLetto ? TipologiaAlloggio::PostoLetto : TipologiaAlloggio::Stanza,
+            // Un posto letto sta in una stanza condivisa (2-3 letti); una stanza intera può avere 1-2 letti.
+            'stanza_id' => $this->stanzaConPostiLetto($postoLetto ? 2 : 1, $postoLetto ? 3 : 2),
+            'prezzo_mensile' => $postoLetto ? fake()->numberBetween(120, 250) : fake()->numberBetween(200, 400),
+        ];
     }
 
     /**

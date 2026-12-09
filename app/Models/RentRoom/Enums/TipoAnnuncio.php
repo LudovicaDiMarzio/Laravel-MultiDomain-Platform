@@ -33,4 +33,18 @@ enum TipoAnnuncio: string
             self::Subentro => 'Subentro',
         };
     }
+
+    /**
+     * Tipi di annuncio che offrono un alloggio o un posto, quindi hanno un appartamento.
+     * Quelli che mancano (ricerca_alloggio) sono richieste di chi cerca casa.
+     * La home ne ha bisogno perché le card con foto, prezzo e appartamento valgono solo per i primi,
+     * mentre le ricerche si mostrano come persone. Il vantaggio di averlo nell'enum è che l'info su
+     * quali tipi di annuncio hanno un appartamento è scritto in un unico punto.
+     *
+     * @return list<self> un elenco di oggetti enum, non di stringhe
+     */
+    public static function conAlloggio(): array
+    {
+        return [self::OffertaAlloggio, self::RicercaCoinquilino, self::Subentro];
+    }
 }

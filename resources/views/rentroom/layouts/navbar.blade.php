@@ -1,0 +1,58 @@
+{{-- Barra di navigazione del modulo. Le voci cambiano con il ruolo.
+Usa $utenteLoggato, definito in layouts/layout.blade.php. 
+(Nota: una vista inclusa eredita le variabili nella vista che la richiama).--}}
+<header class="rr-navbar">
+
+    <a href="{{ route('rentroom.home') }}" class="rr-logo">RentRoom</a>
+
+    <nav class="rr-nav">
+        @if ($utenteLoggato)
+
+            <x-rentroom.nav-link route="rentroom.notifiche" icon="bx bx-bell">Notifiche</x-rentroom.nav-link>
+
+            @if ($utenteLoggato->isStudente())
+                <x-rentroom.nav-link route="rentroom.salvati" icon="bx bx-bookmark">Salvati</x-rentroom.nav-link>
+            @else
+                <x-rentroom.nav-link route="rentroom.appartamenti.index" icon="bx bx-building-house">Gestisci</x-rentroom.nav-link>
+            @endif
+
+            {{-- Bacheche: lo studente vede chi cerca casa e chi offre un posto; il proprietario solo chi cerca casa --}}
+            <details class="rr-dropdown">
+                <summary class="rr-nav-link">
+                    <span class="rr-nav-link__text">Bacheche</span>
+                    <i class="bx bx-chevron-down"></i>
+                </summary>
+                <div class="rr-dropdown__menu">
+                    <x-rentroom.nav-link route="rentroom.bacheche.cercasi">Bacheca cercasi</x-rentroom.nav-link>
+                    @if ($utenteLoggato->isStudente())
+                        <x-rentroom.nav-link route="rentroom.bacheche.affittasi">Bacheca affittasi</x-rentroom.nav-link>
+                    @endif
+                </div>
+            </details>
+
+            {{-- Menu utente: iniziali al posto dell'immagine del profilo, che arriverà più avanti --}}
+            <details class="rr-dropdown">
+                <summary class="rr-user">
+                    <span class="rr-avatar">{{ Str::upper(Str::substr($utenteLoggato->nome, 0, 1).Str::substr($utenteLoggato->cognome, 0, 1)) }}</span>
+                    <span class="rr-user__name">{{ $utenteLoggato->nome }}</span>
+                    <i class="bx bx-chevron-down"></i>
+                </summary>
+                <div class="rr-dropdown__menu">
+                    <x-rentroom.nav-link route="rentroom.profilo.index">Il mio profilo</x-rentroom.nav-link>
+
+                    {{-- Il logout è una POST: serve un form con il token CSRF --}}
+                    <form method="POST" action="{{ route('rentroom.logout') }}">
+                        @csrf
+                        <button type="submit" class="rr-nav-link">Esci</button>
+                    </form>
+                </div>
+            </details>
+
+        @else
+
+            <x-rentroom.nav-link route="rentroom.login" icon="bx bx-user-circle">Accedi</x-rentroom.nav-link>
+            <x-rentroom.nav-link route="rentroom.register" class="rr-nav-link--cta">Registrati</x-rentroom.nav-link>
+
+        @endif
+    </nav>
+</header>

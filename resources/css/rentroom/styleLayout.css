@@ -1,0 +1,205 @@
+/* =============================================
+   RENTROOM — styleLayout.css
+   Layout comune a tutte le pagine del modulo: barra di navigazione, avvisi,
+   contenuto e footer. Stessa identità visiva di Studyroom (viola, Poppins).
+   Le classi hanno il prefisso "rr-" per non collidere con altri moduli.
+   ============================================= */
+
+:root {
+    --rr-primary: #6C4FD4;
+    --rr-primary-dark: #4f38a8;
+    --rr-primary-light: #ede9fb;
+    --rr-text: #1a1a2e;
+    --rr-text-muted: #4f4f6a;
+    --rr-card: #ffffff;
+    --rr-border: #ddd8f5;
+    --rr-shadow: 0 4px 24px rgba(108, 79, 212, 0.10);
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+a { text-decoration: none; color: inherit; }
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    color: var(--rr-text);
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    background: radial-gradient(ellipse 75% 75% at top, #ddd6fe 0%, #a78bfa 45%, #ffffff 100%);
+    background-attachment: fixed;
+}
+
+.rr-content {
+    flex: 1;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+}
+
+/* ---------- Barra di navigazione ---------- */
+
+.rr-navbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 2rem;
+    background: var(--rr-card);
+    border-bottom: 2px solid var(--rr-border);
+    box-shadow: 0 2px 12px rgba(108, 79, 212, 0.07);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.rr-logo {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: var(--rr-primary);
+}
+
+.rr-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-left: auto;
+}
+
+/* Voce di menu (link, o span se la pagina non esiste ancora, o pulsante di logout) */
+.rr-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--rr-primary);
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.rr-nav-link:hover { color: var(--rr-primary-dark); }
+.rr-nav-link--active { text-decoration: underline; text-underline-offset: 6px; }
+
+/* Pagina non ancora creata: voce visibile ma non cliccabile */
+.rr-nav-link--disabled { opacity: 0.45; cursor: not-allowed; }
+.rr-nav-link--disabled:hover { color: var(--rr-primary); }
+
+/* Pulsante "Registrati" */
+.rr-nav-link--cta {
+    padding: 0.5rem 1.1rem;
+    color: #fff;
+    background: var(--rr-primary);
+    border-radius: 999px;
+}
+.rr-nav-link--cta:hover { color: #fff; background: var(--rr-primary-dark); }
+
+/* ---------- Menu a tendina (elemento <details>) ---------- */
+
+.rr-dropdown { position: relative; }
+
+.rr-dropdown > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    list-style: none;
+}
+.rr-dropdown > summary::-webkit-details-marker { display: none; }
+
+.rr-dropdown__menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 0.6rem);
+    display: flex;
+    flex-direction: column;
+    min-width: 220px;
+    padding: 0.5rem;
+    background: var(--rr-card);
+    border: 1px solid var(--rr-border);
+    border-radius: 12px;
+    box-shadow: var(--rr-shadow);
+}
+
+.rr-dropdown__menu form { margin: 0; }
+
+.rr-dropdown__menu .rr-nav-link {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+}
+.rr-dropdown__menu .rr-nav-link:not(.rr-nav-link--disabled):hover { background: var(--rr-primary-light); }
+
+/* ---------- Menu utente ---------- */
+
+.rr-user { display: flex; align-items: center; gap: 0.6rem; color: var(--rr-primary); }
+.rr-user__name { font-weight: 700; white-space: nowrap; }
+
+.rr-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--rr-primary);
+    border-radius: 50%;
+}
+
+/* ---------- Avvisi sotto la barra ---------- */
+
+.rr-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.6rem 1rem;
+    font-size: 0.9rem;
+    color: #6b5200;
+    background: #fff7e0;
+    border-bottom: 1px solid #f0d98a;
+}
+.rr-banner a { font-weight: 700; text-decoration: underline; }
+.rr-banner--ok { color: #14532d; background: #e7f8ee; border-bottom-color: #b6e6c8; }
+
+/* ---------- Footer ---------- */
+
+.rr-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.5rem 3rem;
+    background: var(--rr-card);
+    border-top: 2px solid var(--rr-border);
+}
+
+.rr-footer__univaq { flex: 0 0 100px; display: flex; align-items: center; }
+.rr-footer__univaq img { height: 50px; display: block; }
+
+.rr-footer__center { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+/* Elemento vuoto della stessa larghezza del logo, per tenere il centro davvero al centro */
+.rr-footer::after { content: ''; flex: 0 0 100px; }
+
+.rr-footer__brand { font-weight: 700; font-size: 1.5rem; letter-spacing: -0.5px; color: var(--rr-primary); }
+.rr-footer__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; font-size: 0.9rem; color: var(--rr-text-muted); }
+.rr-footer__links a:hover { color: var(--rr-primary); }
+
+/* ---------- Schermi piccoli ---------- */
+
+@media (max-width: 768px) {
+    .rr-navbar { flex-wrap: wrap; padding: 0.75rem 1rem; }
+    .rr-nav { gap: 1rem; }
+    /* Le voci con icona mostrano solo l'icona */
+    .rr-nav-link > i + .rr-nav-link__text { display: none; }
+    .rr-user__name { display: none; }
+    .rr-footer { padding: 1.5rem 1rem; }
+    .rr-footer__univaq, .rr-footer::after { flex-basis: 60px; }
+}

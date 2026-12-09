@@ -20,6 +20,7 @@ return new class extends Migration
             // Posizione del polo: serve a calcolare la distanza degli appartamenti.
             $table->decimal('latitudine', 10, 7);
             $table->decimal('longitudine', 10, 7);
+            
             $table->timestamps();
         });
     }

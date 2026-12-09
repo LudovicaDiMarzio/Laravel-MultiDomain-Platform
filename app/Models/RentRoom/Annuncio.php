@@ -73,6 +73,11 @@ class Annuncio extends Model
         ];
     }
 
+    // Nota: un metodo di un Model che inizia con 'scope' diventa una
+    // condizione riutilizzabile: Laravel toglie il prefisso e lo rende
+    // chiamabile sulla query come (es.) ->conAlloggio(), passandogli solo 
+    // la query in costruzione (Builder).
+
     /**
      * Limita la query agli annunci visibili: attivi e non scaduti.
      * L'ultimo giorno indicato in scade_il l'annuncio è ancora visibile.
@@ -81,6 +86,45 @@ class Annuncio extends Model
     {
         $query->where('stato', StatoAnnuncio::Attivo->value)
             ->whereDate('scade_il', '>=', today());
+    }
+
+    /**
+     * Limita la query agli annunci che offrono un alloggio (offerte, coinquilini, subentri).
+     * Nei Controller userò Annuncio::conAlloggio()->get()
+     */
+    public function scopeConAlloggio(Builder $query): void
+    {
+        // Produce WHERE tipo IN ('offerta_alloggio', 'ricerca_coinquilino', 'subentro')
+        $query->whereIn('tipo', array_map(
+            fn (TipoAnnuncio $tipo) => $tipo->value,
+            TipoAnnuncio::conAlloggio()
+        ));
+    }
+
+    /**
+     * Limita la query agli annunci di chi cerca un alloggio.
+     * Nei Controller userò Annuncio::ricerche()->get()
+     */
+    public function scopeRicerche(Builder $query): void
+    {
+        $query->where('tipo', TipoAnnuncio::RicercaAlloggio->value);
+    }
+
+    /**
+     * Testo della disponibilità per le card: "Disponibile ora" oppure "Libero a partire da marzo 2027".
+     * Grazie al cast 'disponibile_dal' è un oggetto Carbon, oppure null
+     */
+    public function testoDisponibilita(): string
+    {
+        // Se è null, già passata o oggi, il testo è "Disponibile ora"; lte = less than or equal.
+        if ($this->disponibile_dal === null || $this->disponibile_dal->lte(today())) {
+            return 'Disponibile ora';
+        }
+
+        // locale('it') serve perché la lingua dell'applicazione è l'inglese (altrimenti avremmo es. "March").
+        // copy() fa una copia della data prima di cambiarle la lingua per non modificare l'oggetto che
+        // appartiene al Model.
+        return 'Libero a partire da '.$this->disponibile_dal->copy()->locale('it')->translatedFormat('F Y');
     }
 
     /**
@@ -102,7 +146,6 @@ class Annuncio extends Model
     /**
      * L'appartamento a cui si riferisce l'annuncio (vuoto per "ricerca_alloggio").
      */
-    // TODO: da controllare...se uno studente pubblica un annuncio su un alloggio di cui c'è l'annuncio originale pubblicato dal proprietario deve esserci il collegamento (FORSE è UN ALTRO METODO??)
     public function appartamento(): BelongsTo
     {
         return $this->belongsTo(Appartamento::class);
