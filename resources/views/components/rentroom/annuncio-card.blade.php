@@ -40,8 +40,10 @@
         @if ($annuncio->prezzo_mensile !== null)
             <p class="rr-card__price">
                 € {{ number_format($annuncio->prezzo_mensile, 0, ',', '.') }} <small>/ mese</small>
-                @if ($annuncio->spese_incluse)
-                    <span class="rr-card__note">spese incluse</span>
+                @if ($annuncio->spese_incluse !== null)
+                    <span @class(['rr-card__note', 'rr-card__note--no' => ! $annuncio->spese_incluse])>
+                        {{ $annuncio->spese_incluse ? 'spese incluse' : 'spese NON incluse' }}
+                    </span>
                 @endif
             </p>
         @endif

@@ -151,7 +151,8 @@
 
 .rr-card__price { margin-top: 0.4rem; font-size: 1.2rem; font-weight: 700; color: var(--rr-primary); }
 .rr-card__price small { font-size: 0.8rem; font-weight: 400; color: var(--rr-text-muted); }
-.rr-card__note { margin-left: 0.4rem; font-size: 0.75rem; font-weight: 600; color: #14532d; }
+.rr-card__note { margin-left: 0.4rem; font-size: 0.75rem; font-weight: 600; color: #49b232; }
+.rr-card__note--no { color: var(--rr-text-muted); }
 
 /* ---------- Card di chi cerca casa ---------- */
 

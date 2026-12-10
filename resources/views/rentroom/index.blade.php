@@ -63,11 +63,11 @@
 
             <x-rentroom.search-bar :poli="$poli" />
 
-            @if ($utente)
-                <x-rentroom.pulsante route="rentroom.annunci.index" class="rr-btn--outline">
-                    Vedi tutti gli annunci
-                </x-rentroom.pulsante>
+            <x-rentroom.pulsante route="rentroom.annunci.index" class="rr-btn--outline">
+                Vedi tutti gli annunci
+            </x-rentroom.pulsante>
 
+            @if ($utente)
                 <p class="rr-hero__or">Oppure controlla chi sta cercando un coinquilino o un subentro in questo momento…</p>
                 <x-rentroom.pulsante route="rentroom.bacheche.affittasi" class="rr-btn--outline">
                     Bacheca affittasi
