@@ -1,0 +1,122 @@
+/* =============================================
+   RENTROOM — styleComponenti.css
+   Elementi usati in più pagine del modulo: pulsanti, intestazione di pagina,
+   righe di elenco e campi dei form. Caricato dal layout.
+   ============================================= */
+
+/* ---------- Pulsanti ---------- */
+
+.rr-btn {
+    display: inline-block;
+    padding: 0.7rem 1.6rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--rr-primary);
+    background: var(--rr-card);
+    border: 2px solid var(--rr-primary);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+.rr-btn:hover { color: #fff; background: var(--rr-primary); }
+
+.rr-btn--primary { color: #fff; background: var(--rr-primary); }
+.rr-btn--primary:hover { background: var(--rr-primary-dark); border-color: var(--rr-primary-dark); }
+
+.rr-btn--lg { padding: 1rem 2.4rem; font-size: 1.2rem; }
+.rr-btn--small { padding: 0.4rem 1rem; font-size: 0.85rem; }
+
+.rr-btn--danger { color: #c0392b; border-color: #c0392b; }
+.rr-btn--danger:hover { color: #fff; background: #c0392b; }
+
+/* Pagina non ancora creata: pulsante visibile ma non cliccabile */
+.rr-btn--disabled { opacity: 0.5; cursor: not-allowed; }
+.rr-btn--disabled:hover { color: var(--rr-primary); background: var(--rr-card); }
+.rr-btn--primary.rr-btn--disabled:hover { color: #fff; background: var(--rr-primary); }
+
+/* ---------- Testi ---------- */
+
+.rr-empty { color: var(--rr-text-muted); }
+
+/* ---------- Intestazione di pagina ---------- */
+
+.rr-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.rr-page-header h1 { font-size: 1.8rem; font-weight: 700; }
+
+/* ---------- Righe di elenco ---------- */
+
+.rr-list { display: flex; flex-direction: column; gap: 1rem; }
+
+.rr-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.2rem 1.5rem;
+    background: var(--rr-card);
+    border: 1px solid var(--rr-border);
+    border-radius: 16px;
+    box-shadow: var(--rr-shadow);
+}
+
+.rr-row__title { font-size: 1.1rem; font-weight: 700; }
+.rr-row__meta { font-size: 0.9rem; color: var(--rr-text-muted); }
+
+.rr-row__actions { display: flex; align-items: center; gap: 0.6rem; }
+.rr-row__actions form { margin: 0; }
+
+/* ---------- Form ---------- */
+
+.rr-form {
+    max-width: 720px;
+    padding: 2rem;
+    background: var(--rr-card);
+    border: 1px solid var(--rr-border);
+    border-radius: 16px;
+    box-shadow: var(--rr-shadow);
+}
+
+.rr-form__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
+.rr-form__full { grid-column: 1 / -1; }
+.rr-form__actions { display: flex; gap: 0.8rem; margin-top: 1.5rem; }
+
+.rr-field { display: flex; flex-direction: column; gap: 0.3rem; }
+.rr-field label { font-size: 0.85rem; font-weight: 600; }
+.rr-field__req { color: #e74c3c; }
+
+.rr-field input,
+.rr-field select,
+.rr-field textarea {
+    padding: 0.65rem 0.9rem;
+    font: inherit;
+    font-size: 0.95rem;
+    color: var(--rr-text);
+    background: #fff;
+    border: 2px solid var(--rr-border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.rr-field textarea { min-height: 110px; resize: vertical; }
+
+.rr-field input:focus,
+.rr-field select:focus,
+.rr-field textarea:focus {
+    border-color: var(--rr-primary);
+    box-shadow: 0 0 0 4px rgba(108, 79, 212, 0.12);
+}
+
+.rr-field__hint { font-size: 0.78rem; color: var(--rr-text-muted); }
+.rr-field__error { font-size: 0.8rem; font-weight: 600; color: #e74c3c; }
+
+@media (max-width: 640px) {
+    .rr-form__grid { grid-template-columns: 1fr; }
+}

@@ -8,7 +8,8 @@
     {{-- CSS e JS del layout, gestiti da Vite --}}
     @vite([
         'resources/css/rentroom/styleLayout.css',
-        'resources/js/rentroom/layout.js'
+        'resources/js/rentroom/layout.js',
+        'resources/css/rentroom/styleComponenti.css'
     ])
 
     {{-- CSS specifico della pagina (facoltativo): la pagina lo definisce con @section('pageCSS') --}}
@@ -29,6 +30,11 @@
     {{-- Conferma mostrata dopo il click sul link di verifica email (VerifyEmailController) --}}
     @if (request('verified'))
         <div class="rr-banner rr-banner--ok">Email verificata, grazie!</div>
+    @endif
+
+    {{-- Conferma di un'azione (salvato, eliminato, ...), impostata dal controller con ->with('messaggio', ...) --}}
+    @if (session('messaggio'))
+        <div class="rr-banner rr-benner--ok">{{ session('messaggio') }}</div>
     @endif
 
     {{-- Avviso per chi è loggato ma non ha ancora verificato l'email --}}

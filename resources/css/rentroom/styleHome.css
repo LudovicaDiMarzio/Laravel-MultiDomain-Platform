@@ -5,7 +5,7 @@
    ============================================= */
 
 /* ---------- Pulsanti ---------- */
-
+/* 
 .rr-btn {
     display: inline-block;
     padding: 0.7rem 1.6rem;
@@ -22,12 +22,12 @@
 .rr-btn--primary:hover { background: var(--rr-primary-dark); border-color: var(--rr-primary-dark); }
 
 .rr-btn--lg { padding: 1rem 2.4rem; font-size: 1.2rem; }
-
+ */
 /* Pagina non ancora creata: pulsante visibile ma non cliccabile */
-.rr-btn--disabled { opacity: 0.5; cursor: not-allowed; }
+/* .rr-btn--disabled { opacity: 0.5; cursor: not-allowed; }
 .rr-btn--disabled:hover { color: var(--rr-primary); background: var(--rr-card); }
 .rr-btn--primary.rr-btn--disabled:hover { color: #fff; background: var(--rr-primary); }
-
+ */
 /* ---------- Parte alta della home ---------- */
 
 .rr-hero {
@@ -99,8 +99,8 @@
 /* ---------- Titoli di sezione ---------- */
 
 .rr-section-title { margin-bottom: 1.2rem; font-size: 1.5rem; font-weight: 700; }
-.rr-empty { color: var(--rr-text-muted); }
-
+/* .rr-empty { color: var(--rr-text-muted); }
+ */
 /* ---------- Card degli annunci ---------- */
 
 .rr-grid {

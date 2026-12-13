@@ -8,6 +8,7 @@ use App\Http\Controllers\RentRoom\Auth\EmailVerificationPromptController;
 use App\Http\Controllers\RentRoom\Auth\VerifyEmailController;
 use App\Http\Controllers\RentRoom\Auth\NewPasswordController;
 use App\Http\Controllers\RentRoom\Auth\PasswordResetLinkController;
+use App\Http\Controllers\RentRoom\AppartamentoController;
 use Illuminate\Support\Facades\Route;
 
 // Tutte le rotte del modulo RentRoom
@@ -62,7 +63,12 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
     // Autenticati E con email verificata. Il parametro di "verified" è la rotta a cui
     // mandare chi non ha ancora verificato. Qui andranno le pagine protette del modulo.
     Route::middleware(['auth:rentroom', 'verified:rentroom.verification.notice'])->group(function () {
-        // (nessuna rotta per ora: annunci, appartamenti e profilo arriveranno nelle prossime fette)
+        // Appartamenti inseriti dall'utente: elenco, creazione, modifica, eliminazione.
+        // Nota: "parameters" chiama {appartamento} il parametro (invece di {appartamenti}): così
+        // Laravel lo associa da solo al Model Appartamento (route model binding).
+        Route::resource('appartamenti', AppartamentoController::class)
+            ->except('show')
+            ->parameters(['appartamenti' => 'appartamento']);
     });
 
 });
