@@ -5,19 +5,37 @@ namespace App\Http\Controllers\RentRoom;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RentRoom\AppartamentoRequest;
 use App\Models\RentRoom\Appartamento;
+use App\Models\RentRoom\Enums\StatoAnnuncio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\View\View;
 
 /**
  * Gestione del CRUD degli appartamenti e delle relative stanze per i proprietari.
- * Le rotte sono nel gruppo "auth:rentroom + verified". Chi può modificare o eliminare un
- * appartamento lo decide AppartamentoPolicy (Gate::authorize risponde errore 403 se non è permesso).
+ * Le rotte sono nel gruppo "auth:rentroom + verified". I permessi sono verificati
+ * prima dell'esecuzione dei metodi (e prima della validazione) tramite AppartamentoPolicy.
  */
-class AppartamentoController extends Controller
+class AppartamentoController extends Controller implements HasMiddleware
 {
+    /**
+     * Registra i middleware di autorizzazione sul controller.
+     * Il parametro 'appartamento' corrisponde a quello configurato con ->parameters() in routes/rentroom.php.
+     * 
+     * @return array<int, Middleware>
+     */
+    public static function middleware(): array 
+    {
+        return [
+            new Middleware('can:viewAny,' . Appartamento::class, only: ['index']),
+            new Middleware('can:create,' . Appartamento::class, only: ['create', 'store']),
+            new Middleware('can:update,appartamento', only: ['edit', 'update']),
+            new Middleware('can:delete,appartamento', only: ['destroy']),
+        ];
+    }
+
     /**
      * Elenco "I miei appartamenti", con il numero di stanze e di posti letto di ciascuno.
      * 
@@ -26,8 +44,6 @@ class AppartamentoController extends Controller
      */
     public function index(Request $request): View
     {
-        Gate::authorize('create', Appartamento::class);
-
         $appartamenti = $request->user('rentroom')->appartamenti()
             ->withCount('stanze')
             ->withSum('stanze as posti_letto_totali', 'posti_letto')
@@ -44,8 +60,6 @@ class AppartamentoController extends Controller
      */
     public function create(): View
     {
-        Gate::authorize('create', Appartamento::class);
-
         // Appartamento non salvato: la vista del form ne usa i valori come predefiniti.
         $appartamento = new Appartamento(['citta' => "L'Aquila", 'numero_bagni' => 1]);
 
@@ -60,8 +74,6 @@ class AppartamentoController extends Controller
      */
     public function store(AppartamentoRequest $request): RedirectResponse
     {
-        Gate::authorize('create', Appartamento::class);
-
         $dati = $request->validated();
 
         // Apertura della transazione sul DB: apre una connessione SQL (START TRANSACTION)
@@ -96,62 +108,26 @@ class AppartamentoController extends Controller
      */
     public function edit(Appartamento $appartamento): View
     {
-        Gate::authorize('update', $appartamento);
-
         $appartamento->load('stanze');
 
         return view('rentroom.appartamenti.form', compact('appartamento'));
     }
 
     /**
-     * Aggiorna i dati dell'appartamento e sincronizza le stanze (aggiorna le esistenti,
-     * crea le nuove, elimina quelle rimosse dal form).
-     * 
-     * @param AppartamentoRequest $request
-     * @param Appartamento $appartamento
+     * Aggiorna i dati dell'appartamento e sincronizza le sue stanze in transazione.
+     * I controlli di compatibilità con gli annunci aperti sono già stati eseguiti da AppartamentoRequest.
+     *
+     * @param  AppartamentoRequest  $request
+     * @param  Appartamento  $appartamento
      * @return RedirectResponse
      */
     public function update(AppartamentoRequest $request, Appartamento $appartamento): RedirectResponse
     {
-        Gate::authorize('update', $appartamento);
-
         $dati = $request->validated();
 
-        DB::connection('rentroom')->transaction(function () use ($appartamento, $dati) {
+        DB::connection('rentroom')->transaction(function () use ($appartamento, $dati): void {
             $appartamento->update($dati);
-
-            // collect() trasforma l'array PHP $dati['stanze'] in un oggetto 
-            // Illuminate\Support\Collection, che mette a disposizione metodi concatenabili
-            // per manipolare insiemi di dati senza scrivere cicli foreach annidati.
-            $stanzeInviate = collect($dati['stanze']);
-            //pluck('id') estrae solo il valore della chiave 'id' da ciascuna stanza inviata dal form (es. ["5", "8", null],
-            // dove null corrisponde ad una nuova riga aggiunta con "+ Aggiungi stanza").
-            //filter() senza argomenti scarta tutti i valori vuoti (null, "", 0)
-            $idMantenuti = $stanzeInviate->pluck('id')->filter()->map(fn ($id) => (int) $id)->all(); //all() riconverte la Collection in un array PHP
-
-            // Elimina solo le stanze appartenenti a questo appartamento rimosse dal form
-            $appartamento->stanze()->whereNotIn('id', $idMantenuti)->delete();
-
-            // Distinzione tra modifica e creazione
-            foreach ($stanzeInviate as $datiStanza) {
-                if (! empty($datiStanza['id'])) {
-                    // Il vincolo $appartamento->stanze()->where('id', ...) impedisce
-                    // di alterare stanze appartenenti ad altri appartamenti
-                    $appartamento->stanze()
-                        ->where('id', (int) $datiStanza['id'])
-                        ->update([
-                            'nome' => $datiStanza['nome'],
-                            'posti_letto' => $datiStanza['posti_letto'],
-                            'superficie' => $datiStanza['superficie'] ?? null,
-                        ]);
-                } else {
-                    $appartamento->stanze()->create([
-                        'nome' => $datiStanza['nome'],
-                        'posti_letto' => $datiStanza['posti_letto'],
-                        'superficie' => $datiStanza['superficie'] ?? null,
-                    ]);
-                }
-            }
+            $this->sincronizzaStanze($appartamento, $dati['stanze']);
         });
 
         return redirect()
@@ -160,7 +136,47 @@ class AppartamentoController extends Controller
     }
 
     /**
-     * Elimina un appartamento e a cascata le relative stanze ed annunci.
+     * Allinea le stanze dell'appartamento con quelle inviate dal form:
+     * elimina quelle rimosse, aggiorna le esistenti e crea le nuove.
+     *
+     * @param  Appartamento  $appartamento
+     * @param  array<int, array<string, mixed>>  $stanzeInviate
+     * @return void
+     */
+    // TODO: c'è un modo più efficiente?
+    private function sincronizzaStanze(Appartamento $appartamento, array $stanzeInviate): void
+    {
+        $idMantenuti = collect($stanzeInviate)
+            ->pluck('id')
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        // Rimuove solo le stanze di questo appartamento non più presenti nel form.
+        $appartamento->stanze()->whereNotIn('id', $idMantenuti)->delete();
+
+        foreach ($stanzeInviate as $datiStanza) {
+            $attributi = [
+                'nome' => $datiStanza['nome'],
+                'posti_letto' => $datiStanza['posti_letto'],
+                'superficie' => $datiStanza['superficie'] ?? null,
+            ];
+
+            if (! empty($datiStanza['id'])) {
+                // Il vincolo $appartamento->stanze()->where('id', ...) impedisce
+                // di modificare stanze appartenenti ad altri appartamenti.
+                $appartamento->stanze()
+                    ->where('id', (int) $datiStanza['id'])
+                    ->update($attributi);
+            } else {
+                $appartamento->stanze()->create($attributi);
+            }
+        }
+    }
+
+    /**
+     * Elimina un appartamento e a cascata le relative stanze ed annunci già chiusi/scaduti.
+     * Blocca l'eliminazione se sono ancora presenti annunci attivi o in approvazione.
      * La vista chiede conferma prima di inviare la richiesta.
      * 
      * @param Appartamento $appartamento
@@ -168,8 +184,21 @@ class AppartamentoController extends Controller
      */
     public function destroy(Appartamento $appartamento): RedirectResponse
     {
-        Gate::authorize('delete', $appartamento);
+        // Verifica se sull'appartamento (o su una qualsiasi delle sue stanze) esistono
+        // annunci ancora attivi o in attesa di approvazione da parte del proprietario.
+        $haAnnunciAperti = $appartamento->annunci()
+            ->whereIn('stato', [StatoAnnuncio::Attivo, StatoAnnuncio::InApprovazione])
+            ->exists();
 
+        if ($haAnnunciAperti) {
+            return back()->with(
+                'errore',
+                'Non puoi eliminare un appartamento con annunci attivi o in approvazione: chiudili prima.'
+            );
+        }
+
+        // Se ci sono solo annunci già chiusi, rifiutati o scaduti (oopure nessuno),
+        // l'eliminazione procede e rimuove a cascata stanze e storico annunci.
         $appartamento->delete();
 
         return redirect()
