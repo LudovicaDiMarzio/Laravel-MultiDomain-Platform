@@ -22,7 +22,7 @@ return new class extends Migration
             // Codice univoco leggibile (es. RR-4821) generato automaticamente alla creazione:
             // il proprietario li comunica ai propri inquilini per permettere loro di collegare
             // annunci di subentro o ricerca coinquilino senza esporre indirizzi privati.
-            $table->string('codice', 10)->unique;
+            $table->string('codice', 10)->unique();
 
             $table->string('citta', 100);
             $table->string('zona', 100)->nullable(); // zona/quartiere (facoltativo)
