@@ -76,12 +76,12 @@ class Utente extends Authenticatable implements MustVerifyEmail
         $this->notify(new ReimpostaPassword($token));
     }
 
-        /**
+    /**
      * Gli appartamenti inseriti da questo utente sulla piattaforma.
      */
     public function appartamenti(): HasMany
     {
-        return $this->hasMany(Appartamento::class, 'inserito_da_id');
+        return $this->hasMany(Appartamento::class, 'proprietario_id');
     }
 
     /**

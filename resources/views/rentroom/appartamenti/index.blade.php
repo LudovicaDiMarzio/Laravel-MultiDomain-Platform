@@ -2,6 +2,10 @@
 
 @section('title', 'I miei appartamenti | RentRoom')
 
+@section('pageCSS')
+    @vite(['resources/js/rentroom/appartamento.js'])
+@endsection
+
 @section('content')
 
 <div class="rr-page-header">
@@ -18,7 +22,11 @@
         @foreach ($appartamenti as $appartamento)
             <article class="rr-row">
                 <div class="rr-row__main">
-                    <h2 class="rr-row__title">{{ $appartamento->indirizzo }}</h2>
+                    <div class="rr-row__heading">
+                        <h2 class="rr-row__title">{{ $appartamento->indirizzo }}</h2>
+                        <span class="rr-code-badge">Codice: <strong>{{ $appartamento->codice }}</strong></span>
+                    </div>
+
                     <p class="rr-row__meta">
                         {{ collect([$appartamento->citta, $appartamento->zona])->filter()->implode(' - ') }}
                     </p>
@@ -31,11 +39,15 @@
                 </div>
 
                 <div class="rr-row__actions">
+                    <button type="button" class="rr-btn rr-btn--small" data-copia-codice="{{ $appartamento->codice }}">
+                        Copia codice
+                    </button>
+
                     <a href="{{ route('rentroom.appartamenti.edit', $appartamento) }}" class="rr-btn rr-btn--small">Modifica</a>
 
                     {{-- L'eliminazione è una DELETE: serve un form con token CSRF e il metodo simulato --}}
                     <form method="POST" action="{{ route('rentroom.appartamenti.destroy', $appartamento) }}"
-                          onsubmit="return confirm('Eliminare questo appartamento? Verranno eliminati anche le sue stanze e i suoi annunci.');">
+                          onsubmit="return confirm('Eliminare questo appartamento? Verranno eliminati anche le sue stanze ed i suoi annunci.');">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="rr-btn rr-btn--small rr-btn--danger">Elimina</button>

@@ -15,12 +15,14 @@ return new class extends Migration
         Schema::create('appartamenti', function (Blueprint $table) {
             $table->id();
 
-            // Chi ha inserito l'appartamento sulla piattaforma e può gestirlo. Non è necessariamente il
-            // proprietario legale: un inquilino che cerca coinquilini o propone un subentro
-            // inserisce l'appartamento in cui vive (il proprietario potrebbe non essere sulla piattaforma).
-            // Serve perché un appartamento esiste come entità a se, a prescindere da un annuncio. 
-            // Se l'utente viene eliminato, spariscono anche i suoi appartamenti.
-            $table->foreignId('inserito_da_id')->constrained('utenti')->cascadeOnDelete();
+            // Proprietario dell'immobile (utente con ruolo 'proprietario')
+            // Se il proprietario viene eliminato, spariscono anche i suoi appartamenti.
+            $table->foreignId('proprietario_id')->constrained('utenti')->cascadeOnDelete();
+
+            // Codice univoco leggibile (es. RR-4821) generato automaticamente alla creazione:
+            // il proprietario li comunica ai propri inquilini per permettere loro di collegare
+            // annunci di subentro o ricerca coinquilino senza esporre indirizzi privati.
+            $table->string('codice', 10)->unique;
 
             $table->string('citta', 100);
             $table->string('zona', 100)->nullable(); // zona/quartiere (facoltativo)

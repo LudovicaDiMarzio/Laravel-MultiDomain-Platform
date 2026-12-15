@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  * Per impostazione predefinita genera l'offerta di una stanza fatta da un proprietario.
  * Gli altri tipi si ottengono con gli stati: appartamentoIntero(), postoLetto(),
  * ricercaAlloggio(), ricercaCoinquilino(), subentro(); scaduto() e chiuso() servono a provare
- * la visibilità. I dati sono coerenti: l'appartamento è inserito dall'autore e la stanza
+ * la visibilità. I dati sono coerenti: l'appartamento appartiene ad un proprietario e la stanza
  * appartiene a quell'appartamento.
  *
  * @extends Factory<Annuncio>
@@ -45,9 +45,9 @@ class AnnuncioFactory extends Factory
             'stato' => StatoAnnuncio::Attivo,
 
             // Le due funzioni ricevono in $attributes i valori già calcolati più in alto:
-            // così l'appartamento è dell'autore e la stanza è di quell'appartamento.
+            // così l'appartamento è del proprietario e la stanza è di quell'appartamento.
             'appartamento_id' => fn (array $attributes) => Appartamento::factory()
-                ->create(['inserito_da_id' => $attributes['autore_id']])->id,
+                ->create(['proprietario_id' => $attributes['autore_id']])->id,
             'stanza_id' => fn (array $attributes) => Stanza::factory()
                 ->create(['appartamento_id' => $attributes['appartamento_id']])->id,
             'tipologia' => TipologiaAlloggio::Stanza,
@@ -74,7 +74,8 @@ class AnnuncioFactory extends Factory
     }
 
     /**
-     * Offerta dell'appartamento intero (senza stanza).
+     * Offerta dell'appartamento intero (senza una stanza specifica sull'annuncio,
+     *  ma genera comunque 2-3 stanze nell'appartamento per coerenza col dominio).
      */
     public function appartamentoIntero(): static
     {
@@ -86,7 +87,13 @@ class AnnuncioFactory extends Factory
                 'Trilocale arredato vicino al centro',
             ]),
             'prezzo_mensile' => fake()->numberBetween(450, 900),
-        ]);
+        ])->afterCreating(function (Annuncio $annuncio) {
+            if ($annuncio->appartamento && $annuncio->appartamento->stanze()->doesntExist()) {
+                Stanza::factory()
+                    ->count(fake()->numberBetween(2, 3))
+                    ->create(['appartamento_id' => $annuncio->appartamento_id]);
+            }
+        });
     }
 
     /**
@@ -161,9 +168,8 @@ class AnnuncioFactory extends Factory
     }
 
     /**
-     * Parte in comune tra coinquilino e subentro: l'autore è uno studente e l'alloggio è, a caso,
-     * una stanza o un posto letto. Il caso si decide per ogni annuncio generato (la funzione che
-     * chiama questo metodo viene eseguita una volta per annuncio).
+     * Parte in comune tra coinquilino e subentro: l'autore è uno studente, mentre 
+     * l'appartamento appartiene ad un proprietario esistente (o appena creato).
      * 
      * @return array<string, mixed>
      */
@@ -173,6 +179,10 @@ class AnnuncioFactory extends Factory
 
         return [
             'autore_id' => Utente::factory(), // uno studente
+            // Riusa un appartamento esistente (intestato ad un proprietario) oppure ne crea uno nuovo
+            // tramite AppartamentoFactory (che imposta proprietario_id su un utente proprietario).
+            'appartamento_id' => fn() => Appartamento::inRandomOrder()->value('id')
+                ?? Appartamento::factory()->create()->id,
             'tipologia' => $postoLetto ? TipologiaAlloggio::PostoLetto : TipologiaAlloggio::Stanza,
             // Un posto letto sta in una stanza condivisa (2-3 letti); una stanza intera può avere 1-2 letti.
             'stanza_id' => $this->stanzaConPostiLetto($postoLetto ? 2 : 1, $postoLetto ? 3 : 2),

@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Appartamento inserito sulla piattaforma.
  * Esiste a prescindere dagli annunci: può averne zero, uno o più, pubblicati in momenti diversi.
- * Chi lo inserisce può gestirlo, ma non è per forza il proprietario legale.
  */
 class Appartamento extends Model
 {
@@ -20,12 +19,12 @@ class Appartamento extends Model
     protected $table = 'appartamenti';
 
     /**
-     * Campi compilabili in blocco; inserito_da_id non è incluso: lo imposta il codice, 
-     * creando l'appartamento dalla relazione dell'utente ($utente->appartamenti()->create(...)).
+     * Campi compilabili in blocco.
      * 
      * @var list<string>
      */
     protected $fillable = [
+        'proprietario_id',
         'citta',
         'zona',
         'indirizzo',
@@ -37,12 +36,14 @@ class Appartamento extends Model
     ];
 
     /**
+     * Conversioni automatiche dei tipi di dato.
+     * 
      * @return array<string, string>
      */
     protected function casts(): array
     {
         return [
-            'numeri_bagni' => 'integer',
+            'numero_bagni' => 'integer',
             'superficie' => 'integer',
             'latitudine' => 'float',
             'longitudine' => 'float',
@@ -50,26 +51,54 @@ class Appartamento extends Model
     }
 
     /**
-     * L'utente che ha inserito l'appartamento sulla piattaforma.
+     * Registra gli eventi del ciclo di vita del Model.
+     * Genera un codice univoco nel formato RR-XXXX prima del salvataggio su database.
+     * Nota: il metodo booted() è predisposto da Laravel per registrare i comportamenti
+     * personalizzati del Model, dopo che l'inizializzazione è stata completata (confr. booting() e boot()).
      */
-    public function inseritoDA(): BelongsTo
+    protected static function booted(): void
     {
-        return $this->belongsTo(Utente::class, 'inserito_da_id');
+        // Definiamo un Model Event. static::creating() registra una funzione da eseguire
+        // immediatiamente prima che un nuovo appartamento venga salvato nel db
+        static::creating(function (Appartamento $appartamento) {
+            if (empty($appartamento->codice)) {
+                do {
+                    $codice = 'RR-' . random_int(1000, 9999);
+                } while (static::where('codice', $codice)->exists());
+
+                $appartamento->codice = $codice;
+            }
+        });
+    }
+
+
+    /**
+     * Restituisce il proprietario a cui appartiene l'immobile.
+     * 
+     * @return BelongsTo<Utente, $this>
+     */
+    public function proprietario(): BelongsTo
+    {
+        return $this->belongsTo(Utente::class, 'proprietario_id');
     }
 
     /**
      * Le stanze dell'appartamento.
+     * 
+     * @return HasMany<Stanza, $this>
      */
     public function stanze(): HasMany
     {
-        return $this->hasMany(Stanza::class);
+        return $this->hasMany(Stanza::class, 'appartamento_id');
     }
 
     /**
      * Gli annunci che riguardano questo appartamento (offerte, coinquilini, subentri).
+     * 
+     * @return HasMany<Annuncio, $this>
      */
     public function annunci(): HasMany
     {
-        return $this->hasMany(Annuncio::class);
+        return $this->hasMany(Annuncio::class, 'appartamento_id');
     }
 }

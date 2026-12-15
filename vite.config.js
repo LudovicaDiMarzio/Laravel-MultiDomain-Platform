@@ -67,6 +67,7 @@ export default defineConfig({
                 'resources/js/rentroom/auth.js',
                 'resources/js/rentroom/layout.js',
                 'resources/js/rentroom/home.js',
+                'resources/js/rentroom/appartamento.js',
                 
                 // aggiungi qui i tuoi file css e js
                 

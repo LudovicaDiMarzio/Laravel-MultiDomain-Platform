@@ -34,7 +34,7 @@
 
     {{-- Conferma di un'azione (salvato, eliminato, ...), impostata dal controller con ->with('messaggio', ...) --}}
     @if (session('messaggio'))
-        <div class="rr-banner rr-benner--ok">{{ session('messaggio') }}</div>
+        <div class="rr-banner rr-banner--ok">{{ session('messaggio') }}</div>
     @endif
 
     {{-- Avviso per chi è loggato ma non ha ancora verificato l'email --}}

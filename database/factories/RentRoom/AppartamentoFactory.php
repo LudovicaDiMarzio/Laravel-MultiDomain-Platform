@@ -30,8 +30,8 @@ class AppartamentoFactory extends Factory
     public function definition(): array
     {
         return [
-            // Per usare un utente esistente: ->create(['inserito_da_id' => $utente->id]).
-            'inserito_da_id' => Utente::factory()->proprietario(),
+            // Per usare un proprietario esistente: ->create(['proprietario_id' => $utente->id]).
+            'proprietario_id' => Utente::factory()->proprietario(),
             'citta' => "L'Aquila",
             'zona' => fake()->randomElement([
                 'Centro storico', 'Pettino', 'Torrione', 'Torretta', 'Bellavista', 'Coppito', 'Roio',

@@ -6,13 +6,16 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Dati di un appartamento, per la creazione e per la modifica.
+ * Valida i dati di un appartamento inviati dal form, per la creazione e per la modifica,
+ * inclusa la composizione delle stanze associata.
  */
 class AppartamentoRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
      * I permessi (chi può modificare quale appartamento) li verifica il controller con la Policy.
+     * 
+     * @return bool
      */
     public function authorize(): bool
     {
@@ -37,44 +40,33 @@ class AppartamentoRequest extends FormRequest
             // La posizione è facoltativa, ma se c'è servono entrambe le coordinate.
             'latitudine' => ['nullable', 'required_with:longitudine', 'numeric', 'between:-90,90'],
             'longitudine' => ['nullable', 'required_with:latitudine', 'numeric', 'between:-180,180'],
+
+            // Composizione delle stanze: almeno una stanza richiesta per ogni appartamento
+            'stanze' => ['required', 'array', 'min:1'],
+            'stanze.*.id' => ['nullable', 'integer'],
+            'stanze.*.nome' => ['required', 'string', 'max:100'],
+            'stanze.*.posti_letto' => ['required', 'integer', 'min:1', 'max:10'],
+            'stanze.*.superficie' => ['nullable', 'integer', 'min:4', 'max:500'],
         ];
     }
 
     /**
-     * Messaggi di errore in italiano. Le voci senza nome di campo sono generiche; quelle 
-     * specifiche sui numeri servono perché "max" per un testo conta i caratteri.
+     * Messaggi di errore in italiano.
      * 
      * @return array<string,string>
      */
     public function messages(): array
     {
         return [
-            'required' => 'Il campo :attribute è obbligatorio.',
-            'string' => 'Il campo :attribute non è valido.',
-            'max' => 'Il campo :attribute non può superare :max caratteri.',
-            'integer' => 'Il campo :attribute deve essere un numero intero.',
-            'numeric' => 'Il campo :attribute deve essere un numero.',
-            'numero_bagni.min' => 'Inserisci almeno :min bagno.',
-            'numero_bagni.max' => 'Il numero di bagni non può superare :max.',
-            'superficie.min' => 'La superficie deve essere di almeno :min m².',
-            'superficie.max' => 'La superficie non può superare :max m².',
-            'latitudine.between' => 'La latitudine deve essere compresa tra :min e :max.',
-            'longitudine.between' => 'La longitudine deve essere compresa tra :min e :max.',
-            'latitudine.required_with' => 'Indica sia la latitudine sia la longitudine, oppure non indicarne nessuna delle due.',
-            'longitudine.required_with' => 'Indica sia la latitudine sia la longitudine, oppure non indicarne nessuna delle due.',
-        ];
-    }
-
-    /**
-     * Nomi dei campi da mostrare nei messaggi generici.
-     * 
-     * @return array<string,string>
-     */
-    public function attributes(): array
-    {
-        return [
-            'citta' => 'città',
-            'numero_bagni' => 'numero di bagni',
+            'citta.required' => 'Inserisci la città.',
+            'indirizzo.required' => 'Inserisci l\'indirizzo dell\'appartamento.',
+            'numero_bagni.required' => 'Indica il numero di bagni.',
+            'numero_bagni.min' => 'Deve esserci almeno 1 bagno.',
+            'stanze.required' => 'Inserisci almeno una stanza per l\'appartamento.',
+            'stanze.min' => 'Inserisci almeno una stanza per l\'appartamento.',
+            'stanze.*.nome.required' => 'Ogni stanza deve avere un nome (es. Camera 1).',
+            'stanze.*.posti_letto.required' => 'Indica i posti letto per ogni stanza.',
+            'stanze.*.posti_letto.min' => 'Ogni stanza deve avere almeno 1 posto letto.',
         ];
     }
 }

@@ -14,25 +14,36 @@ use App\Models\RentRoom\Appartamento;
 class AppartamentoPolicy
 {
     /**
-     * Chiunque abbia un account verificato può inserire un appartamento: i proprietari
-     * per offrirlo, gli studenti per descrivere la casa in cui vivono (coinquilino, subentro).
+     * Solo gli utenti con ruolo 'proprietario' possono inserire nuovi appartamenti.
+     * 
+     * @param Utente $utente
+     * @return bool
      */
     public function create(Utente $utente): bool
     {
-        return true;
+        return $utente->isProprietario();
     }
 
     /**
      * Si può modificare solo un appartamento che si è inserito.
+     * 
+     * @param Utente $utente
+     * @param Appartamento $appartamento
+     * @return bool
      */
     public function update(Utente $utente, Appartamento $appartamento): bool
     {
         // (int): la colonna non ha un cast e potrebbe arrivare come testo.
-        return (int) $appartamento->inserito_da_id === $utente->id;
+        return $utente->isProprietario()
+            && (int) $appartamento->proprietario_id === $utente->id;
     }
 
     /**
      * Si può eliminare solo un appartamento che si è inserito.
+     * 
+     * @param Utente $utente
+     * @param Appartamento $appartamento
+     * @return bool
      */
     public function delete(Utente $utente, Appartamento $appartamento): bool
     {
