@@ -37,6 +37,11 @@
         <div class="rr-banner rr-banner--ok">{{ session('messaggio') }}</div>
     @endif
 
+    {{-- Avviso di errore o blocco operativo, impostato dal controller con ->with('errore', ...) --}}
+    @if (session('errore'))
+        <div class="rr-banner">{{ session('errore') }}</div>
+    @endif
+
     {{-- Avviso per chi è loggato ma non ha ancora verificato l'email --}}
     @if ($utenteLoggato && ! $utenteLoggato->hasVerifiedEmail())
         <div class="rr-banner">
