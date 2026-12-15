@@ -49,4 +49,15 @@ class AppartamentoPolicy
     {
         return $this->update($utente, $appartamento);
     }
+
+    /**
+     * Solo gli utenti con ruolo 'proprietario' possono accedere alla sezione di gestione degli immobili.
+     * 
+     * @param Utente $utente
+     * @return bool
+     */
+    public function viewAny(Utente $utente): bool
+    {
+        return $utente->isProprietario();
+    }
 }

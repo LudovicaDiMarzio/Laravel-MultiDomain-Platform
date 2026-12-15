@@ -24,7 +24,6 @@ class Appartamento extends Model
      * @var list<string>
      */
     protected $fillable = [
-        'proprietario_id',
         'citta',
         'zona',
         'indirizzo',
@@ -52,7 +51,7 @@ class Appartamento extends Model
 
     /**
      * Registra gli eventi del ciclo di vita del Model.
-     * Genera un codice univoco nel formato RR-XXXX prima del salvataggio su database.
+     * Genera un codice univoco nel formato RR-XXXXXX prima del salvataggio su database.
      * Nota: il metodo booted() è predisposto da Laravel per registrare i comportamenti
      * personalizzati del Model, dopo che l'inizializzazione è stata completata (confr. booting() e boot()).
      */
@@ -62,8 +61,14 @@ class Appartamento extends Model
         // immediatiamente prima che un nuovo appartamento venga salvato nel db
         static::creating(function (Appartamento $appartamento) {
             if (empty($appartamento->codice)) {
+                $alfabeto = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
                 do {
-                    $codice = 'RR-' . random_int(1000, 9999);
+                    $suffisso = '';
+                    for ($i = 0; $i < 6; $i++) {
+                        $suffisso .= $alfabeto[random_int(0, strlen($alfabeto) - 1)];
+                    }
+                    $codice = 'RR-' . $suffisso;
                 } while (static::where('codice', $codice)->exists());
 
                 $appartamento->codice = $codice;
