@@ -173,6 +173,7 @@ class AnnuncioFactory extends Factory
      * 
      * @return array<string, mixed>
      */
+    // TODO: DA RIVEDEREEE
     private function attributiStudente(): array
     {
         $postoLetto = fake()->boolean();
@@ -184,8 +185,19 @@ class AnnuncioFactory extends Factory
             'appartamento_id' => fn() => Appartamento::inRandomOrder()->value('id')
                 ?? Appartamento::factory()->create()->id,
             'tipologia' => $postoLetto ? TipologiaAlloggio::PostoLetto : TipologiaAlloggio::Stanza,
-            // Un posto letto sta in una stanza condivisa (2-3 letti); una stanza intera può avere 1-2 letti.
-            'stanza_id' => $this->stanzaConPostiLetto($postoLetto ? 2 : 1, $postoLetto ? 3 : 2),
+            'stanza_id' => function (array $attributes) use ($postoLetto) {
+                // Un posto letto richiede una camera condivisa (almeno 2 letti).
+                $minLetti = $postoLetto ? 2 : 1;
+
+                return Stanza::where('appartamento_id', $attributes['appartamento_id'])
+                    ->where('posti_letto', '>=', $minLetti)
+                    ->inRandomOrder()
+                    ->value('id')
+                    ?? Stanza::factory()->create([
+                        'appartamento_id' => $attributes['appartamento_id'],
+                        'posti_letto' => fake()->numberBetween($minLetti, $postoLetto ? 3 : 2),
+                    ])->id;
+            },
             'prezzo_mensile' => $postoLetto ? fake()->numberBetween(120, 250) : fake()->numberBetween(200, 400),
         ];
     }
