@@ -75,9 +75,7 @@ class AppartamentoRequest extends FormRequest
                 }
 
                 // Carica in un'unica query tutti gli annunci attivi o in approvazione dell'appartamento.
-                $annunciAperti = $appartamento->annunci()
-                    ->whereIn('stato', [StatoAnnuncio::Attivo, StatoAnnuncio::InApprovazione])
-                    ->get(['stanza_id', 'tipologia']);
+                $annunciAperti = $appartamento->annunci()->aperti()->get(['stanza_id', 'tipologia']);
 
                 if ($annunciAperti->isEmpty()) {
                     return;

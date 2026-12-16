@@ -5,7 +5,6 @@ namespace App\Http\Controllers\RentRoom;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RentRoom\AppartamentoRequest;
 use App\Models\RentRoom\Appartamento;
-use App\Models\RentRoom\Enums\StatoAnnuncio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -186,9 +185,7 @@ class AppartamentoController extends Controller implements HasMiddleware
     {
         // Verifica se sull'appartamento (o su una qualsiasi delle sue stanze) esistono
         // annunci ancora attivi o in attesa di approvazione da parte del proprietario.
-        $haAnnunciAperti = $appartamento->annunci()
-            ->whereIn('stato', [StatoAnnuncio::Attivo, StatoAnnuncio::InApprovazione])
-            ->exists();
+        $haAnnunciAperti = $appartamento->annunci()->aperti()->exists();
 
         if ($haAnnunciAperti) {
             return back()->with(

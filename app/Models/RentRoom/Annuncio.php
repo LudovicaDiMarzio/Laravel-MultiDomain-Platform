@@ -111,6 +111,20 @@ class Annuncio extends Model
     }
 
     /**
+     * Limita le query agli annunci "aperti", cioè che occupano ancora l'alloggio:
+     * attivi o in approvazione e non scaduti. Serve a decidere se un appartamento o 
+     * una stanza di possono eliminare o ridimensionare senza perdere annunci in corso.
+     */
+    public function scopeAperti(Builder $query): void
+    {
+        $query->whereIn('stato', [StatoAnnuncio::Attivo->value, StatoAnnuncio::InApprovazione->value])
+            ->where(function (Builder $q) {
+                $q->whereNull('scade_il')->orWhereDate('scade_il', '>=', today());
+            });
+    }
+
+    
+    /**
      * Testo della disponibilità per le card: "Disponibile ora" oppure "Libero a partire da marzo 2027".
      * Grazie al cast 'disponibile_dal' è un oggetto Carbon, oppure null
      */
