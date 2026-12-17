@@ -14,6 +14,7 @@ Usa $utenteLoggato, definito in layouts/layout.blade.php.
                 <x-rentroom.nav-link route="rentroom.salvati" icon="bx bx-bookmark">Salvati</x-rentroom.nav-link>
             @else
                 <x-rentroom.nav-link route="rentroom.appartamenti.index" icon="bx bx-building-house">Gestisci</x-rentroom.nav-link>
+                <x-rentroom.nav-link route="rentroom.annunci.offerta.create" class="rr-nav-link--cta">Pubblica annuncio</x-rentroom.nav-link>
             @endif
 
             {{-- Bacheche: lo studente vede chi cerca casa e chi offre un posto; il proprietario solo chi cerca casa --}}
@@ -38,6 +39,7 @@ Usa $utenteLoggato, definito in layouts/layout.blade.php.
                     <i class="bx bx-chevron-down"></i>
                 </summary>
                 <div class="rr-dropdown__menu">
+                    <x-rentroom.nav-link route="rentroom.annunci.miei">I miei annunci</x-rentroom.nav-link>
                     <x-rentroom.nav-link route="rentroom.profilo.index">Il mio profilo</x-rentroom.nav-link>
 
                     {{-- Il logout è una POST: serve un form con il token CSRF --}}

@@ -1,10 +1,11 @@
 {{-- Card di un annuncio che offre un alloggio (offerta, coinquilino, subentro).
      Per ora non è cliccabile: il dettaglio arriverà. L'immagine per ora è un segnaposto. --}}
 @props([
-    'annuncio', // l'Annuncio, con la relazione "appartamento" già caricata
+    'annuncio', // l'Annuncio, con la relazione "appartamento.stanze" già caricata
 ])
 
 @use('App\Models\RentRoom\Enums\TipoAnnuncio')
+@use('App\Models\RentRoom\Enums\TipologiaAlloggio')
 
 @php
     $appartamento = $annuncio->appartamento;
@@ -29,7 +30,20 @@
 
     <div class="rr-card__body">
         <h3 class="rr-card__place">{{ $luogo ?: "L'Aquila" }}</h3>
+
         <p class="rr-card__meta">{{ $annuncio->testoDisponibilita() }}</p>
+
+        {{-- Appartamento intero: la composizione viene dall'appartamento, non dall'annuncio --}}
+        @if ($annuncio->tipologia === TipologiaAlloggio::AppartamentoIntero && $appartamento)
+            @php
+                $numStanze = $appartamento->stanze->count();
+                $numPosti = $appartamento->stanze->sum('posti_letto');
+            @endphp
+            <p class="rr-card__meta">
+                {{ $numStanze }} {{ $numStanze == 1 ? 'stanza' : 'stanze' }}
+                · {{ $numPosti }} {{ $numPosti == 1 ? 'posto letto' : 'posti letto' }}
+            </p>
+        @endif
 
         @if ($coinquilini)
             <p class="rr-card__meta">

@@ -1,0 +1,52 @@
+/* =============================================
+   RENTROOM — styleAnnunci.css
+   Pagine degli annunci: form di pubblicazione ed elenco "I miei annunci".
+   Usa le variabili --rr-* definite in styleLayout.css.
+   ============================================= */
+
+/* Un campo con l'attributo hidden sparisce davvero: .rr-field imposta display:flex,
+   che altrimenti prevarrebbe sullo stile del browser per [hidden]. */
+.rr-field[hidden] { display: none; }
+
+/* ---------- Scelta della tipologia (gruppo di radio) ---------- */
+
+.rr-fieldset { margin: 0; padding: 0; border: none; min-width: 0; }
+.rr-fieldset legend { margin-bottom: 0.4rem; padding: 0; font-size: 0.85rem; font-weight: 600; }
+
+.rr-choice-group { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+.rr-choice-group .rr-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--rr-primary);
+    background: var(--rr-card);
+    border: 2px solid var(--rr-border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.rr-choice-group .rr-choice input { accent-color: var(--rr-primary); }
+.rr-choice-group .rr-choice:hover { border-color: var(--rr-primary); }
+.rr-choice-group .rr-choice:has(input:checked) {
+    background: var(--rr-primary-light);
+    border-color: var(--rr-primary);
+}
+
+/* ---------- Etichetta di stato dell'annuncio ---------- */
+
+.rr-status {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid transparent;
+}
+.rr-status--attivo { color: #14532d; background: #e7f8ee; border-color: #b6e6c8; }
+.rr-status--scaduto { color: #7a4b00; background: #fff3d6; border-color: #f2d891; }
+.rr-status--chiuso { color: var(--rr-text-muted); background: #f1f0f6; border-color: var(--rr-border); }
+.rr-status--in-approvazione { color: var(--rr-primary-dark); background: var(--rr-primary-light); border-color: var(--rr-border); }

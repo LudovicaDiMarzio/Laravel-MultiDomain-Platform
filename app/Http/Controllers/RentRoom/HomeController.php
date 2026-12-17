@@ -49,7 +49,7 @@ class HomeController extends Controller
         if ($utente === null) {
             // "Alloggi che si liberano a breve": i primi che diventeranno disponibili da oggi in poi.
             $dati['inArrivo'] = Annuncio::visibili()->conAlloggio()
-                ->with('appartamento')
+                ->with('appartamento.stanze')
                 ->whereDate('disponibile_dal', '>=', today()) //TODO: la data di disponibilitàpuò essere precedente a oggi!!!
                 ->orderBy('disponibile_dal')
                 ->limit(4)
@@ -58,7 +58,7 @@ class HomeController extends Controller
             // "Offerte che possono interessarti": per ora le più recenti. Quando faremo la 
             // ricerca per distanza potranno essere quelle vicine al polo desiderato dell'utente.
             $dati['consigliate'] = Annuncio::visibili()->conAlloggio()
-                ->with('appartamento')
+                ->with('appartamento.stanze')
                 ->latest()
                 ->limit(4)
                 ->get();

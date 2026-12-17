@@ -19,6 +19,11 @@ class Annuncio extends Model
 {
     use HasFactory;
 
+    /**
+     * Durata in giorni di un annuncio, dalla pubblicazione o dall'ultimo rinnovo.
+     */
+    public const DURATA_GIORNI = 30;
+    
     protected $connection = 'rentroom';
     protected $table = 'annunci';
 
