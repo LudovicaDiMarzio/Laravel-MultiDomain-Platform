@@ -41,7 +41,7 @@ class AuthenticatedSessionController extends Controller
         // intended(): riporta l'utente alla pagina che voleva aprire prima del login;
         // se non ce n'è una, va alla home del modulo.
         // absolute: false produce un URL relativo (/rentroom) come nello standerd Breeze:
-        // non dipende da come Laravek ricostruisce host e protocollo (utile dietro un proxy o un tunnel).
+        // non dipende da come Laravel ricostruisce host e protocollo (utile dietro un proxy o un tunnel).
         return redirect()->intended(route('rentroom.home', absolute: false));
     }
 
