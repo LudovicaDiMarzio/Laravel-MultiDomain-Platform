@@ -94,7 +94,7 @@ class AnnuncioStudenteController extends Controller implements HasMiddleware
      * 
      * @param AnnuncioStudenteRequest $request
      * @param string $tipo cercasi, coinquilino o subentro
-     * @param LimitiAnnuncioAutore $limiti
+     * @param LimitiAnnunciAutore $limiti
      * @param DisponibilitaAlloggio $disponibilita
      * @return RedirectResponse
      */
