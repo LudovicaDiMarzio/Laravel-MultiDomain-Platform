@@ -12,6 +12,7 @@
         'resources/css/rentroom/styleComponenti.css',
         'resources/css/rentroom/styleModale.css',
         'resources/js/rentroom/modale.js',
+        'resources/js/rentroom/conferma.js'
     ])
 
     {{-- CSS specifico della pagina (facoltativo): la pagina lo definisce con @section('pageCSS') --}}
@@ -74,5 +75,7 @@
     @unless ($utenteLoggato?->isProprietario())
         <x-rentroom.modale-pubblica />
     @endunless
+
+    <x-rentroom.dialog-conferma /> {{-- Capire dove va messa questa riga (non credo qui) --}}
 </body>
 </html>

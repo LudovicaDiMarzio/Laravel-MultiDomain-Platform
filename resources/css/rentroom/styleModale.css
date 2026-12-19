@@ -92,6 +92,12 @@ body:has(dialog.rr-modal[open]) { overflow: hidden; }
     border-top: 1px solid var(--rr-border);
 }
 
+/* Riquadro di conferma */
+.rr-modal--conferma { width: min(460px, 92vw); }
+.rr-conferma__titolo { margin-bottom: 0.6rem; font-size: 1.3rem; font-weight: 700; }
+.rr-conferma__testo { margin-bottom: 1.4rem; font-size: 0.95rem; line-height: 1.5; color: var(--rr-text-muted); }
+.rr-conferma__azioni { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0; }
+
 @media (max-width: 720px) {
     .rr-modal__box { padding: 1.4rem 1.2rem 1.6rem; }
     .rr-modal__cols { grid-template-columns: 1fr; }

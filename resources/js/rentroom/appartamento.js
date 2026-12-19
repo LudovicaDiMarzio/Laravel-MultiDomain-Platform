@@ -32,7 +32,13 @@ if (listaStanze && templateStanza && btnAggiungiStanza) {
         }
 
         if (listaStanze.querySelectorAll('[data-stanza-riga]').length <= 1) {
-            alert('Un appartamento deve avere almeno una stanza.');
+            // Avviso con il solo pulsante di conferma (nessun "Annulla")
+            window.rrConferma({
+                titolo: 'Non puoi rimuovere questa stanza',
+                testo: 'Un appartamento deve avere almeno una stanza.',
+                conferma: 'Ho capito',
+                mostraAnnulla: false, //TODO: NON FUNZIONA...ANNULLA SI VEDE LO STESSO
+            });
             return;
         }
 

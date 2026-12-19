@@ -66,7 +66,9 @@
 
                                             {{-- Il proprietario può chiudere gli annunci sui propri appartamenti, anche di studenti --}}
                                             <form method="POST" action="{{ route('rentroom.annunci.chiudi', $inConflitto) }}"
-                                                  onsubmit="return confirm('Chiudere questo annuncio? Non sarà più visibile.');">
+                                                data-conferma-titolo="Chiudere questo annuncio?" 
+                                                data-conferma="L'annuncio non sarà più visibile."
+                                                data-conferma-etichetta="Chiudi annuncio" data-conferma-pericolo
                                                 @csrf
                                                 <button type="submit" class="rr-btn rr-btn--small rr-btn--danger">Chiudi</button>
                                             </form>
@@ -87,7 +89,9 @@
                     @endunless
 
                     <form method="POST" action="{{ route('rentroom.annunci.rifiuta', $annuncio) }}"
-                          onsubmit="return confirm('Rifiutare questa richiesta? Lo studente vedrà l\'annuncio come rifiutato.');">
+                        data-conferma-titolo="Rifiutare la richiesta?" 
+                        data-conferma="Lo studente vedrà l'annuncio come rifiutato."
+                        data-conferma-etichetta="Rifiuta" data-conferma-pericolo
                         @csrf
                         <button type="submit" class="rr-btn rr-btn--small rr-btn--danger">Rifiuta</button>
                     </form>

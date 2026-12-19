@@ -72,3 +72,8 @@
 .rr-conflitti { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; padding: 0; list-style: none; }
 .rr-conflitti li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
 .rr-conflitti form { margin: 0; }
+
+/* Annunci chiusi o rifiutati: righe attenuate, in una sezione ripiegata */
+.rr-row--archiviata { opacity: 0.7; }
+.rr-archivio { margin-top: 2rem; }
+.rr-archivio > summary { margin-bottom: 1rem; font-weight: 600; color: var(--rr-text-muted); cursor: pointer; }

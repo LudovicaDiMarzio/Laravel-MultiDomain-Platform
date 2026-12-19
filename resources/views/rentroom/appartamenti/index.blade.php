@@ -47,9 +47,12 @@
 
                     {{-- L'eliminazione è una DELETE: serve un form con token CSRF e il metodo simulato --}}
                     <form method="POST" action="{{ route('rentroom.appartamenti.destroy', $appartamento) }}"
-                          onsubmit="return confirm('Eliminare questo appartamento? Verranno eliminati anche le sue stanze ed i suoi annunci.');">
+                        data-conferma-titolo="Eliminare questo appartamento?" 
+                        data-conferma="Verranno eliminate anche le sue stanze e lo storico dei suoi annunci. L'operazione non può essere annullata."
+                        data-conferma-etichetta="Elimina" data-conferma-pericolo
                         @csrf
                         @method('DELETE')
+                        {{-- Devo eliminare il button? --}}
                         <button type="submit" class="rr-btn rr-btn--small rr-btn--danger">Elimina</button>
                     </form>
                 </div>

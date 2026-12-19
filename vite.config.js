@@ -72,6 +72,7 @@ export default defineConfig({
                 'resources/js/rentroom/appartamento.js',
                 'resources/js/rentroom/annuncio.js',
                 'resources/js/rentroom/modale.js',
+                'resources/js/rentroom/conferma.js',
                 
                 // aggiungi qui i tuoi file css e js
                 

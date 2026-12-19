@@ -13,8 +13,18 @@ Usa $utenteLoggato, definito in layouts/layout.blade.php.
             @if ($utenteLoggato->isStudente())
                 <x-rentroom.nav-link route="rentroom.salvati" icon="bx bx-bookmark">Salvati</x-rentroom.nav-link>
             @else
-                <x-rentroom.nav-link route="rentroom.appartamenti.index" icon="bx bx-building-house">Gestisci</x-rentroom.nav-link>
-                <x-rentroom.nav-link route="rentroom.approvazioni.index" icon="bx bx-check-circle">Da approvare</x-rentroom.nav-link>
+                {{-- Gestisci: raggruppa le pagine di lavoro del proprietario --}}
+                <details class="rr-dropdown">
+                    <summary class="rr-nav-link">
+                        <span class="rr-nav-link__text">Gestisci</span>
+                        <i class="bx bx-chevron-down"></i>
+                    </summary>
+                    <div class="rr-dropdown__menu">
+                        <x-rentroom.nav-link route="rentroom.appartamenti.index" icon="bx bx-building-house">I miei appartamenti</x-rentroom.nav-link>
+                        <x-rentroom.nav-link route="rentroom.annunci.miei" icon="bx bx-list-ul">I miei annunci</x-rentroom.nav-link>
+                        <x-rentroom.nav-link route="rentroom.approvazioni.index" icon="bx bx-check-circle">Da approvare</x-rentroom.nav-link>
+                    </div>
+                </details>
             @endif
 
             {{-- Bacheche: lo studente vede chi cerca casa e chi offre un posto; il proprietario solo chi cerca casa --}}

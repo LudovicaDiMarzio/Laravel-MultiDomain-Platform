@@ -82,6 +82,7 @@
     border: 1px solid var(--rr-border);
     border-radius: 16px;
     box-shadow: var(--rr-shadow);
+    margin: 0 auto;
 }
 
 .rr-form__grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; }
@@ -116,6 +117,13 @@
 
 .rr-field__hint { font-size: 0.78rem; color: var(--rr-text-muted); }
 .rr-field__error { font-size: 0.8rem; font-weight: 600; color: #e74c3c; }
+
+/* Titolo di una pagina con form: stessa larghezza e centratura del form */
+.rr-page-header--form { max-width: 720px; margin-inline: auto; }
+
+/* Pulsante rosso pieno, per le conferme di azioni distruttive */
+.rr-btn--danger-solid { color: #fff; background: #c0392b; border-color: #c0392b; }
+.rr-btn--danger-solid:hover { background: #a93226; border-color: #a93226; }
 
 /* ---------- Codice appartamento e stanze inline ---------- */
 
