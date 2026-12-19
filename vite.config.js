@@ -63,6 +63,7 @@ export default defineConfig({
                 'resources/css/rentroom/styleHome.css',
                 'resources/css/rentroom/styleComponenti.css',
                 'resources/css/rentroom/styleAnnunci.css',
+                'resources/css/rentroom/styleModale.css',
 
                 // js RentRoom
                 'resources/js/rentroom/auth.js',
@@ -70,6 +71,7 @@ export default defineConfig({
                 'resources/js/rentroom/home.js',
                 'resources/js/rentroom/appartamento.js',
                 'resources/js/rentroom/annuncio.js',
+                'resources/js/rentroom/modale.js',
                 
                 // aggiungi qui i tuoi file css e js
                 

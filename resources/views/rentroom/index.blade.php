@@ -15,7 +15,7 @@
     @if ($utente?->isProprietario())
 
         <section class="rr-hero">
-            <x-rentroom.pulsante route="rentroom.annunci.create" class="rr-btn--primary rr-btn--lg">
+            <x-rentroom.pulsante route="rentroom.annunci.offerta.create" class="rr-btn--primary rr-btn--lg">
                 Pubblica un annuncio
             </x-rentroom.pulsante>
 
@@ -54,9 +54,9 @@
     @else
 
         <section class="rr-hero">
-            <x-rentroom.pulsante route="rentroom.annunci.create" class="rr-btn--primary rr-btn--lg">
+            <button type="button" class="rr-btn rr-btn--primary rr-btn--lg" data-apri-pubblica>
                 Pubblica un annuncio
-            </x-rentroom.pulsante>
+            </button>
 
             <p class="rr-hero__or">oppure…</p>
             <h2 class="rr-hero__title">Cerca una sistemazione</h2>

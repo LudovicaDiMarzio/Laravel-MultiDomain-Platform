@@ -17,6 +17,9 @@ enum StatoAnnuncio: string
     // Chiuso dall'autore (alloggio al completo, ricerca non più necessaria) o dall'amministratore.
     case Chiuso = 'chiuso';
 
+    // Rifiutato dal proprietario dell'appartamento (coinquilino e subentro): non è mai stato pubblicato.
+    case Rifiutato = 'rifiutato';
+
     /**
      * Testo da mostrare all'utente per questo stato.
      */
@@ -26,6 +29,7 @@ enum StatoAnnuncio: string
             self::InApprovazione => 'In approvazione',
             self::Attivo => 'Attivo',
             self::Chiuso => 'Chiuso',
+            self::Rifiutato => 'Rifiutato',
         };
     }
 }

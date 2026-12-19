@@ -1,0 +1,105 @@
+/* =============================================
+   RENTROOM — styleModale.css
+   Pop-up "Pubblica un annuncio" (elemento <dialog>), 
+   incluso dal layout in ogni pagina.
+   ============================================= */
+
+.rr-modal {
+    width: min(920px, 94vw);
+    max-height: 92vh;
+    margin: auto;
+    padding: 0; /* il padding sta nel riquadro interno: serve al clic sullo sfondo (vedi modale.js) */
+    overflow: auto;
+    color: var(--rr-text);
+    background: var(--rr-card);
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(40, 20, 90, 0.35);
+}
+.rr-modal::backdrop { background: rgba(30, 20, 60, 0.55); }
+
+/* Con il pop-up aperto la pagina sotto non scorre */
+body:has(dialog.rr-modal[open]) { overflow: hidden; }
+
+.rr-modal__box { padding: 1.8rem 2rem 2rem; }
+
+.rr-modal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.6rem;
+}
+.rr-modal__head h2 { font-size: 1.6rem; font-weight: 700; }
+
+.rr-modal__close {
+    display: inline-flex;
+    padding: 0.2rem;
+    font-size: 1.8rem;
+    color: var(--rr-text-muted);
+    background: none;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+.rr-modal__close:hover { color: var(--rr-primary); background: var(--rr-primary-light); }
+
+/* ---------- Le due colonne ---------- */
+
+.rr-modal__cols { display: grid; grid-template-columns: 1fr 1fr; }
+
+.rr-modal__col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    padding: 0 1.8rem;
+}
+.rr-modal__col:first-child { padding-left: 0; border-right: 1px solid var(--rr-border); }
+.rr-modal__col:last-child { padding-right: 0; }
+
+.rr-modal__question { font-size: 1rem; font-weight: 700; }
+.rr-modal__question--or { margin-top: 0.8rem; }
+
+/* Il testo "Pubblica un annuncio" è normale, il tipo di annuncio in grassetto */
+.rr-modal .rr-btn { text-align: center; }
+.rr-modal .rr-btn strong { display: block; }
+
+.rr-modal__text { font-size: 0.9rem; line-height: 1.5; color: var(--rr-text-muted); }
+
+.rr-modal__link { font-size: 0.85rem; font-weight: 600; color: var(--rr-primary); text-decoration: underline; }
+.rr-modal__link--disabled { opacity: 0.5; text-decoration: none; cursor: not-allowed; }
+
+.rr-modal__note {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.4rem;
+    padding: 0.8rem 1rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--rr-primary-dark);
+    background: var(--rr-primary-light);
+    border-radius: 12px;
+}
+.rr-modal__note i { flex-shrink: 0; margin-top: 0.1rem; font-size: 1.1rem; }
+
+.rr-modal__guest {
+    margin-top: 1.4rem;
+    padding-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--rr-text-muted);
+    border-top: 1px solid var(--rr-border);
+}
+
+@media (max-width: 720px) {
+    .rr-modal__box { padding: 1.4rem 1.2rem 1.6rem; }
+    .rr-modal__cols { grid-template-columns: 1fr; }
+    .rr-modal__col { padding: 0; }
+    .rr-modal__col:first-child {
+        padding-bottom: 1.4rem;
+        margin-bottom: 1.4rem;
+        border-right: none;
+        border-bottom: 1px solid var(--rr-border);
+    }
+}

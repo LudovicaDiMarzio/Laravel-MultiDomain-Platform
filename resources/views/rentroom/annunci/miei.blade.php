@@ -1,6 +1,7 @@
 @extends('rentroom.layouts.layout')
 
 @use('App\Models\RentRoom\Enums\StatoAnnuncio')
+@use('App\Models\RentRoom\Enums\TipoAnnuncio')
 
 @section('title', 'I miei annunci | RentRoom')
 
@@ -30,13 +31,16 @@
                 // "Scaduto" non è uno stato: è un annuncio attivo con la data di scadenza passata.
                 $scaduto = $annuncio->stato === StatoAnnuncio::Attivo && $annuncio->isScaduto();
                 $classeStato = $scaduto ? 'scaduto' : str_replace('_', '-', $annuncio->stato->value);
+                // L'indirizzo preciso lo vede solo chi offre l'alloggio; gli studenti vedono città e zona.
                 $dove = collect([
-                    $annuncio->appartamento?->indirizzo,
+                    $annuncio->tipo === TipoAnnuncio::OffertaAlloggio
+                        ? $annuncio->appartamento?->indirizzo
+                        : collect([$annuncio->appartamento?->citta, $annuncio->appartamento?->zona])->filter()->implode(' - '),
                     $annuncio->stanza?->nome,
                 ])->filter()->implode(' - ');
             @endphp
 
-            <article class="rr-row">
+            <article @class(['rr-row', 'rr-row--evidenziata' => (int) session('evidenzia') === $annuncio->id])>
                 <div class="rr-row__main">
                     <div class="rr-row__heading">
                         <h2 class="rr-row__title">{{ $annuncio->titolo }}</h2>

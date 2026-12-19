@@ -95,7 +95,7 @@ class OffertaAlloggioController extends Controller
                 if ($conflitto !== null) {
                     // Lanciando ValidationException la transazione viene annullata e Laravel riporta
                     // l'utente al form con i dati inseriti e l'errore sotto "Cosa offri".
-                    throw ValidationException::withMessages(['tipologia' => $conflitto]);
+                    throw ValidationException::withMessages(['tipologia' => $conflitto . ' Chiudi prima l\'annuncio in conflitto.']);
                 }
 
                 // make() imposta autore_id dalla relazione; tipo, stato e scadenza sono decisi dal sistema
@@ -112,6 +112,7 @@ class OffertaAlloggioController extends Controller
 
         return redirect()
             ->route('rentroom.annunci.miei')
-            ->with('messaggio', 'Annuncio pubblicato con successo! Resterà visibile fino al ' . $annuncio->scade_il->format('d/m/Y') . '.');
+            ->with('messaggio', 'Annuncio pubblicato con successo! Resterà visibile fino al ' . $annuncio->scade_il->format('d/m/Y') . '.')
+            ->with('evidenzia', $annuncio->id);
     }
 }

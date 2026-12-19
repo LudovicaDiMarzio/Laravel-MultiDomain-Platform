@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\RentRoom\AnnuncioStudenteController;
 use App\Http\Controllers\RentRoom\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\RentRoom\HomeController;
 use App\Http\Controllers\RentRoom\Auth\RegisteredUserController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\RentRoom\Auth\VerifyEmailController;
 use App\Http\Controllers\RentRoom\Auth\NewPasswordController;
 use App\Http\Controllers\RentRoom\Auth\PasswordResetLinkController;
 use App\Http\Controllers\RentRoom\AppartamentoController;
+use App\Http\Controllers\RentRoom\ApprovazioneAnnunciController;
 use App\Http\Controllers\RentRoom\MieiAnnunciController;
 use App\Http\Controllers\RentRoom\OffertaAlloggioController;
 use Illuminate\Support\Facades\Route;
@@ -72,13 +74,31 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
             ->except('show')
             ->parameters(['appartamenti' => 'appartamento']);
 
-        // Annunci: offerta del proprietario e gestione dei propri annunci.
+        // Annunci (proprietario): offerta del proprietario e gestione dei propri annunci.
         // Nota: il nome rentroom.annunci.index resta libero per il catalogo pubblico.
         Route::get('annunci/nuovo/offerta', [OffertaAlloggioController::class, 'create'])->name('annunci.offerta.create');
         Route::post('annunci/nuovo/offerta', [OffertaAlloggioController::class, 'store'])->name('annunci.offerta.store');
         Route::get('i-miei-annunci', [MieiAnnunciController::class, 'index'])->name('annunci.miei');
         Route::post('annunci/{annuncio}/chiudi', [MieiAnnunciController::class, 'chiudi'])->name('annunci.chiudi');
         Route::post('annunci/{annuncio}/rinnova', [MieiAnnunciController::class, 'rinnova'])->name('annunci.rinnova');
+
+        // Annunci (studenti): {tipo} = cercasi | coinquilino | subentro.
+        // Le rotte hanno un limite di richieste: da qui passa la verifica del codice appartamento.
+        // Nota: se viene superato il numero massimo di richieste per la rotta, Laravel risponde
+        // con un errore HTTP 429 - Too Many Requests; trascorso l'intervallo di tempo previsto, le 
+        // richieste tornano disponibili.
+        Route::get('annunci/nuovo/{tipo}', [AnnuncioStudenteController::class, 'create'])
+            ->where('tipo', 'cercasi|coinquilino|subentro')
+            ->middleware('throttle:20,1') // 20 = numero massimo di richieste consentite, 1 = intervallo di tempo in minuti.
+            ->name('annunci.studente.create');
+        Route::post('annunci/nuovo/{tipo}', [AnnuncioStudenteController::class, 'store'])
+            ->where('tipo', 'cercasi|coinquilino|subentro')
+            ->middleware('throttle:20,1')
+            ->name('annunci.studente.store');
+
+        Route::get('approvazioni', [ApprovazioneAnnunciController::class, 'index'])->name('approvazioni.index');
+        Route::post('annunci/{annuncio}/approva', [ApprovazioneAnnunciController::class, 'approva'])->name('annunci.approva');
+        Route::post('annunci/{annuncio}/rifiuta', [ApprovazioneAnnunciController::class, 'rifiuta'])->name('annunci.rifiuta');
     });
 
 });

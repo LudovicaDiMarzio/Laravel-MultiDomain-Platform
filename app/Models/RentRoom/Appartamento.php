@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 /**
  * Appartamento inserito sulla piattaforma.
@@ -105,5 +106,16 @@ class Appartamento extends Model
     public function annunci(): HasMany
     {
         return $this->hasMany(Annuncio::class, 'appartamento_id');
+    }
+
+    /**
+     * Cerca un appartamento dal suo codice (RR-XXXXXX), ignorando maiuscole e spazi.
+     * Restituisce null se il codice è vuoto o non esiste.
+     */
+    public static function daCodice(?string $codice): ?self
+    {
+        $codice = Str::upper(trim((string) $codice));
+
+        return $codice === '' ? null : static::where('codice', $codice)->first();
     }
 }

@@ -14,7 +14,7 @@ Usa $utenteLoggato, definito in layouts/layout.blade.php.
                 <x-rentroom.nav-link route="rentroom.salvati" icon="bx bx-bookmark">Salvati</x-rentroom.nav-link>
             @else
                 <x-rentroom.nav-link route="rentroom.appartamenti.index" icon="bx bx-building-house">Gestisci</x-rentroom.nav-link>
-                <x-rentroom.nav-link route="rentroom.annunci.offerta.create" class="rr-nav-link--cta">Pubblica annuncio</x-rentroom.nav-link>
+                <x-rentroom.nav-link route="rentroom.approvazioni.index" icon="bx bx-check-circle">Da approvare</x-rentroom.nav-link>
             @endif
 
             {{-- Bacheche: lo studente vede chi cerca casa e chi offre un posto; il proprietario solo chi cerca casa --}}
@@ -30,6 +30,13 @@ Usa $utenteLoggato, definito in layouts/layout.blade.php.
                     @endif
                 </div>
             </details>
+
+            {{-- Il proprietario va direttamente al form dell'offerta; lo studente sceglie il tipo nel pop-up --}}
+            @if ($utenteLoggato->isProprietario())
+                <x-rentroom.nav-link route="rentroom.annunci.offerta.create" class="rr-nav-link--cta">Pubblica annuncio</x-rentroom.nav-link>
+            @else
+                <button type="button" class="rr-nav-link rr-nav-link--cta" data-apri-pubblica>Pubblica annuncio</button>
+            @endif
 
             {{-- Menu utente: iniziali al posto dell'immagine del profilo, che arriverà più avanti --}}
             <details class="rr-dropdown">
@@ -51,6 +58,10 @@ Usa $utenteLoggato, definito in layouts/layout.blade.php.
             </details>
 
         @else
+
+            <button type="button" class="rr-nav-link" data-apri-pubblica>
+                <i class="bx bx-plus-circle"></i><span class="rr-nav-link__text">Pubblica annuncio</span>
+            </button>
 
             <x-rentroom.nav-link route="rentroom.login" icon="bx bx-user-circle">Accedi</x-rentroom.nav-link>
             <x-rentroom.nav-link route="rentroom.register" class="rr-nav-link--cta">Registrati</x-rentroom.nav-link>

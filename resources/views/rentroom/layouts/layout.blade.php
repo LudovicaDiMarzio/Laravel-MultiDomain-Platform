@@ -9,7 +9,9 @@
     @vite([
         'resources/css/rentroom/styleLayout.css',
         'resources/js/rentroom/layout.js',
-        'resources/css/rentroom/styleComponenti.css'
+        'resources/css/rentroom/styleComponenti.css',
+        'resources/css/rentroom/styleModale.css',
+        'resources/js/rentroom/modale.js',
     ])
 
     {{-- CSS specifico della pagina (facoltativo): la pagina lo definisce con @section('pageCSS') --}}
@@ -21,6 +23,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
+
 <body>
     {{-- Utente loggato sul guard del modulo (null per un ospite): lo usano anche i file inclusi --}}
     @php $utenteLoggato = auth('rentroom')->user(); @endphp
@@ -66,5 +69,10 @@
             </nav>
         </div>
     </footer>
+
+    {{-- Pop-up "Pubblica un annuncio": per gli ospiti e per gli studenti --}}
+    @unless ($utenteLoggato?->isProprietario())
+        <x-rentroom.modale-pubblica />
+    @endunless
 </body>
 </html>

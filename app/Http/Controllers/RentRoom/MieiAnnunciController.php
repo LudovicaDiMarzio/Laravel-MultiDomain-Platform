@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\RentRoom\Annuncio;
 use App\Models\RentRoom\Appartamento;
 use App\Models\RentRoom\Enums\StatoAnnuncio;
+use App\Models\RentRoom\Enums\TipoAnnuncio;
 use App\Services\RentRoom\DisponibilitaAlloggio;
+use App\Services\RentRoom\LimitiAnnunciAutore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -63,9 +65,7 @@ class MieiAnnunciController extends Controller implements HasMiddleware
         $annuncio->stato = StatoAnnuncio::Chiuso;
         $annuncio->save();
 
-        return redirect()
-            ->route('rentroom.annunci.miei')
-            ->with('messaggio', 'Annuncio chiuso.');
+        return back()->with('messaggio', 'Annuncio chiuso.');
     }
 
     /**
@@ -75,13 +75,26 @@ class MieiAnnunciController extends Controller implements HasMiddleware
      * 
      * @param Annuncio $annuncio
      * @param DisponibilitaAlloggio $disponibilita
+     * @param LimitiAnnunciAutore $limiti
      * @return RedirectResponse
      */
-    public function rinnova(Annuncio $annuncio, DisponibilitaAlloggio $disponibilita): RedirectResponse
+    public function rinnova(Annuncio $annuncio, DisponibilitaAlloggio $disponibilita, LimitiAnnunciAutore $limiti): RedirectResponse
     {
         // La transazione restituisce il messaggio di conflitto, oppure null se il rinnovo è riuscito.
         $conflitto = DB::connection('rentroom')->transaction(
-            function () use ($annuncio, $disponibilita): ?string {
+            function () use ($annuncio, $disponibilita, $limiti): ?string {
+                // Gli annunci degli studenti hanno anche i limiti dell'autore (un solo cercasi, un solo subentro, un solo appartamento).
+                if ($annuncio->tipo !== TipoAnnuncio::OffertaAlloggio) {
+                    $conflitto = $limiti->conflitto(
+                        $annuncio->autore, $annuncio->tipo, $annuncio->appartamento,
+                        $annuncio->tipologia, $annuncio->stanza, $annuncio
+                    );
+
+                    if ($conflitto !== null) {
+                        return $conflitto;
+                    }
+                }
+
                 // Le ricerche di alloggio non hanno un appartamento: nessun conflitto possibile.
                 if ($annuncio->appartamento_id !== null) {
                     // Blocco della riga dell'appartamento, come nella pubblicazione.
@@ -104,11 +117,12 @@ class MieiAnnunciController extends Controller implements HasMiddleware
         if ($conflitto !== null) {
             return redirect()
                 ->route('rentroom.annunci.miei')
-                ->with('errore', 'Non puoi rinnovare questo annuncio. ' . $conflitto);
+                ->with('errore', 'Non puoi rinnovare questo annuncio. ' . $conflitto . ' Chiudi prima l\'altro annuncio.');
         }
 
         return redirect()
             ->route('rentroom.annunci.miei')
-            ->with('messaggio', 'Annuncio rinnovato: resterà visibile fino al ' . $annuncio->scade_il->format('d/m/Y') . '.');
+            ->with('messaggio', 'Annuncio rinnovato: resterà visibile fino al ' . $annuncio->scade_il->format('d/m/Y') . '.')
+            ->with('evidenzia', $annuncio->id);
     }
 }

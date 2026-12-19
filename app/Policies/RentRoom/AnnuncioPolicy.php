@@ -37,7 +37,9 @@ class AnnuncioPolicy
     }
 
     /**
-     * Si può chiudere solo un proprio annuncio non ancora chiuso.
+     * Un annuncio aperto può essere chiuso dal suo autore o dal proprietario dell'appartamento a cui si riferisce (che 
+     * può quindi chiudere anche gli annunci pubblicati dagli studenti).
+     * Un annuncio 'Rifiutato' non può essere chiuso.
      * 
      * @param Utente $utente
      * @param Annuncio $annuncio
@@ -45,8 +47,19 @@ class AnnuncioPolicy
      */
     public function chiudi(Utente $utente, Annuncio $annuncio): bool
     {
-        return $this->isAutore($utente, $annuncio)
-            && $annuncio->stato !== StatoAnnuncio::Chiuso;
+        $aperto = in_array($annuncio->stato, [StatoAnnuncio::Attivo, StatoAnnuncio::InApprovazione], true);
+
+        return $aperto
+            && ($this->isAutore($utente, $annuncio) || $this->isProprietarioDellAppartamento($utente, $annuncio));
+    }
+
+    /**
+     * Indica se l'utente è il proprietario dell'appartamento a cui si riferisce l'annuncio.
+     */
+    private function isProprietarioDellAppartamento(Utente $utente, Annuncio $annuncio): bool
+    {
+        return $utente->isProprietario()
+            && (int) $annuncio->appartamento?->proprietario_id === $utente->id;
     }
 
     /**
@@ -75,5 +88,40 @@ class AnnuncioPolicy
     {
         // (int): la colonna non ha un cast e potrebbe arrivare come testo
         return (int) $annuncio->autore_id === $utente->id;
+    }
+
+    /**
+     * Solo gli studenti pubblicano cercasi, ricerca coinquilino e subentro.
+     */
+    public function creaAnnuncioStudente(Utente $utente): bool
+    {
+        return $utente->isStudente();
+    }
+
+    /**
+     * Solo i proprietari vedono la pagina delle approvazioni; l'elenco è limitato dal controller ai loro appartamenti.
+     */
+    public function gestisciApprovazioni(Utente $utente): bool 
+    {
+        return $utente->isProprietario();
+    }
+
+    /**
+     * Si approva un annuncio solo se è in approvazione, non è scaduto e riguarda un appartamento proprio.
+     */
+    public function approva(Utente $utente, Annuncio $annuncio): bool
+    {
+        return $utente->isProprietario()
+            && $annuncio->stato === StatoAnnuncio::InApprovazione
+            && ! $annuncio->isScaduto()
+            && $this->isProprietarioDellAppartamento($utente, $annuncio);
+    }
+
+    /**
+     * Per rifiutare valgono le stesse condizioni dell'approvazione.
+     */
+    public function rifiuta(Utente $utente, Annuncio $annuncio): bool 
+    {
+        return $this->approva($utente, $annuncio);
     }
 }

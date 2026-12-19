@@ -47,4 +47,31 @@ enum TipoAnnuncio: string
     {
         return [self::OffertaAlloggio, self::RicercaCoinquilino, self::Subentro];
     }
+
+    /**
+     * Parte dell'indirizzo web che identifica il tipo (es. /annunci/nuovo/cercasi).
+     */
+    public function slug(): string
+    {
+        return match ($this) {
+            self::OffertaAlloggio => 'offerta',
+            self::RicercaAlloggio => 'cercasi',
+            self::RicercaCoinquilino => 'coinquilino',
+            self::Subentro => 'subentro',
+        };
+    }
+
+    /**
+     * Operazione inversa di slug(): il tipo corrispondente, oppure null se il valore non esiste.
+     */
+    public static function daSlug(string $slug): ?self
+    {
+        foreach(self::cases() as $tipo) {
+            if ($tipo->slug() === $slug) {
+                return $tipo;
+            }
+        }
+
+        return null;
+    }
 }
