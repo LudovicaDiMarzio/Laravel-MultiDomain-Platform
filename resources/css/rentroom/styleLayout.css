@@ -169,6 +169,8 @@ body {
 .rr-banner a { font-weight: 700; text-decoration: underline; }
 .rr-banner--ok { color: #14532d; background: #e7f8ee; border-bottom-color: #b6e6c8; }
 
+.rr-banner a { font-weight: 600; text-decoration: underline; }
+
 /* ---------- Footer ---------- */
 
 .rr-footer {

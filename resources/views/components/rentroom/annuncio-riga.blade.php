@@ -27,10 +27,10 @@
     ])->filter()->implode(' - ');
 @endphp
 
-<article @class([
+<article id="annuncio-{{ $annuncio->id }}" @class([
     'rr-row',
     'rr-row--archiviata' => $archiviato,
-    'rr-row--evidenziata' => (int) session('evidenzia') === $annuncio->id,
+    'rr-row--evidenziata' => (int) (session('evidenzia') ?? request('evidenzia')) === $annuncio->id,
 ])>
     <div class="rr-row__main">
         <div class="rr-row__heading">

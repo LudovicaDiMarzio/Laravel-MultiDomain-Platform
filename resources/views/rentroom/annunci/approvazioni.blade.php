@@ -93,6 +93,7 @@
                         data-conferma="Lo studente vedrà l'annuncio come rifiutato."
                         data-conferma-etichetta="Rifiuta" data-conferma-pericolo
                         @csrf
+                        {{-- TODO: DEVO ELIMINARE IL BUTTON QUI SOTTO? --}}
                         <button type="submit" class="rr-btn rr-btn--small rr-btn--danger">Rifiuta</button>
                     </form>
                 </div>

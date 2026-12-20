@@ -41,10 +41,11 @@ class OffertaAlloggioController extends Controller
      * Mostra il form di pubblicazione. Chi non ha ancora appartamenti viene mandato a inserirne
      * uno, perché un'offerta riguarda sempre un appartamento.
      *
-     * @param  Request  $request
+     * @param Request  $request
+     * @param DisponibilitaAlloggio $disponibilita
      * @return View|RedirectResponse
      */
-    public function create(Request $request): View|RedirectResponse
+    public function create(Request $request, DisponibilitaAlloggio $disponibilita): View|RedirectResponse
     {
         // Appartamenti dell'utente con le stanze: la scelta della stanza dipende dall'appartamento.
         $appartamenti = $request->user('rentroom')->appartamenti()
@@ -58,7 +59,12 @@ class OffertaAlloggioController extends Controller
                 ->with('errore', 'Per pubblicare un annuncio devi prima inserire un appartamento.');
         }
 
-        return view('rentroom.annunci.offerta', compact('appartamenti'));
+        // Cosa si può ancora offrire su ogni appartamento (id appartamento => opzioni): il form disabilita le scelte in conflitto.
+        $opzioni = $appartamenti
+            ->mapWithKeys(fn (Appartamento $appartamento) => [$appartamento->id => $disponibilita->opzioni($appartamento)])
+            ->all();
+
+        return view('rentroom.annunci.offerta', compact('appartamenti', 'opzioni'));
     }
 
     /**

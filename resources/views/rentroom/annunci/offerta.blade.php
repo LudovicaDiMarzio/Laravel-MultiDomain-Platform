@@ -15,24 +15,38 @@
 @php
     // Con un solo appartamento lo si preseleziona; altrimenti si ripristina la scelta fatta
     // prima dell'errore di validazione (old) o si lascia vuoto.
-    $appartamentoScelto = old('appartamento_id', $appartamenti->count() === 1 ? $appartamenti->first()->id : '');
+    $disponibili = $appartamenti->filter(fn ($appartamento) => $opzioni[$appartamento->id]['disponibile']);
+    $appartamentoScelto = old('appartamento_id', $disponibili->count() === 1 ? $disponibili->first()->id : '');
     $tipologiaScelta = old('tipologia', TipologiaAlloggio::Stanza->value);
     $stanzaScelta = old('stanza_id');
+    $nessunoDisponibile = $disponibili->isEmpty();
 @endphp
 
 @section('content')
-{{-- TODO: Vedi modifica sotto (nome classe header) --}}
+
 <div class="rr-page-header rr-page-header--form">
     <h1>Pubblica un annuncio</h1>
 </div>
 
-{{-- data-offerta-form: annuncio.js lo usa per mostrare la stanza solo quando serve --}}
-<form method="POST" action="{{ route('rentroom.annunci.offerta.store') }}" class="rr-form" data-offerta-form>
+{{-- data-offerta-form: annuncio.js lo usa per disabilitare le scelte che darebbero un conflitto;
+     data-url-miei: base dei link agli annunci in conflitto --}}
+<form method="POST" action="{{ route('rentroom.annunci.offerta.store') }}" class="rr-form" 
+      data-offerta-form data-url-miei="{{ route('rentroom.annunci.miei') }}">
     @csrf
+
+    {{-- Cosa si può offrire su ogni appartamento, calcolato dal server: lo legge annuncio.js --}}
+    <script type="application/json" data-disponibilita>@json($opzioni)</script>
+
+    @if ($nessunoDisponibile)
+        <div class="rr-banner">
+            Tutti i tuoi appartamenti hanno già annunci attivi che occupano ogni possibilità: chiudine qualcuno
+            da <a href="{{ route('rentroom.annunci.miei') }}">I miei annunci</a> per poterne pubblicare altri.
+        </div>
+    @endif
 
     <div class="rr-form__grid">
 
-        {{-- Appartamento --}}
+        {{-- Appartamento: ogni voce dice quanti annunci attivi ha; è disabilitata se non si può offrire più nulla --}}
         <div class="rr-field rr-form__full">
             <label for="appartamento_id">Appartamento <span class="rr-field__req">*</span></label>
             <select id="appartamento_id" name="appartamento_id" required data-appartamento-select>
@@ -40,8 +54,13 @@
                     <option value="">Seleziona un appartamento</option>
                 @endif
                 @foreach ($appartamenti as $appartamento)
-                    <option value="{{ $appartamento->id }}" @selected((string) $appartamentoScelto === (string) $appartamento->id)>
+                    @php $info = $opzioni[$appartamento->id]; @endphp
+                    <option value="{{ $appartamento->id }}" 
+                            @selected((string) $appartamentoScelto === (string) $appartamento->id)
+                            @disabled(! $info['disponibile'])>
                         {{ $appartamento->indirizzo }} - {{ $appartamento->citta }}
+                        · {{ $info['annunciAttivi'] }} {{ $info['annunciAttivi'] === 1 ? 'annuncio attivo' : 'annunci attivi' }}
+                        @unless ($info['disponibile']) · non ci sono più opzioni disponibili @endunless
                     </option>
                 @endforeach
             </select>
@@ -50,25 +69,29 @@
             @enderror
         </div>
 
-        {{-- Cosa si offre. L'errore anti-doppioni (annuncio già attivo) compare qui sotto. --}}
+        {{-- Cosa si offre. annuncio.js disabilita le scelte non possibili per l'appartamento scelto
+             e ne spiega il motivo nell'elenco sotto. L'errore del server (annuncio comparso nel frattempo) compare qui. --}}
         <fieldset class="rr-field rr-form__full rr-fieldset">
             <legend>Cosa offri <span class="rr-field__req">*</span></legend>
             <div class="rr-choice-group">
                 @foreach (TipologiaAlloggio::cases() as $tipologia)
                     <label class="rr-choice">
                         <input type="radio" name="tipologia" value="{{ $tipologia->value }}"
+                               data-etichetta="{{ $tipologia->etichetta() }}"
                                @checked($tipologiaScelta === $tipologia->value) required data-tipologia>
                         <span>{{ $tipologia->etichetta() }}</span>
                     </label>
                 @endforeach
             </div>
+            <ul class="rr-motivi" data-motivi-tipologie hidden></ul>
             @error('tipologia')
                 <small class="rr-field__error">{{ $message }}</small>
             @enderror
         </fieldset>
 
         {{-- Stanza: visibile solo per "Stanza" e "Posto letto". Le opzioni di tutti gli appartamenti
-             sono nell'HTML; annuncio.js mostra solo quelle dell'appartamento scelto. --}}
+             sono nell'HTML; annuncio.js mostra solo quelle dell'appartamento scelto e diabilita
+             quelle non disponibili per la tipologia scelta. --}}
         <div class="rr-field rr-form__full" data-stanza-campo>
             <label for="stanza_id">Stanza <span class="rr-field__req">*</span></label>
             <select id="stanza_id" name="stanza_id" required data-stanza-select>
@@ -82,6 +105,7 @@
                     @endforeach
                 @endforeach
             </select>
+            <ul class="rr-motivi" data-motivi-stanze hidden></ul>
             @error('stanza_id')
                 <small class="rr-field__error">{{ $message }}</small>
             @enderror
@@ -119,7 +143,7 @@
     </p>
 
     <div class="rr-form__actions">
-        <button type="submit" class="rr-btn rr-btn--primary">Pubblica</button>
+        <button type="submit" class="rr-btn rr-btn--primary" @disabled($nessunoDisponibile)>Pubblica</button>
         <a href="{{ route('rentroom.annunci.miei') }}" class="rr-btn">Annulla</a>
     </div>
 </form>

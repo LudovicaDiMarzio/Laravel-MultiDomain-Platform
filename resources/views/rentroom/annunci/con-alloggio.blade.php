@@ -20,7 +20,6 @@
 @endsection
 
 @section('content')
-{{-- TODO: Vedi modifica sotto (nome classe header) --}}
 <div class="rr-page-header rr-page-header--form">
     <h1>{{ $titoloPagina }}</h1>
 </div>
