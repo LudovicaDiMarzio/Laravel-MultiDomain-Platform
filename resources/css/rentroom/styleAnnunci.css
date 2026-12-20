@@ -85,3 +85,6 @@
 .rr-motivi { margin-top: 0.5rem; padding: 0; list-style: none; font-size: 0.82rem; line-height: 1.45; color: var(--rr-text-muted); }
 .rr-motivi li { margin-bottom: 0.3rem; }
 .rr-motivi a { font-weight: 600; color: var(--rr-primary); text-decoration: underline; }
+
+/* Avviso non bloccante: c'è un annuncio di altri che il proprietario dovrà chiudere */
+.rr-motivi--avviso { padding: 0.6rem 0.8rem; color: #7a4b00; background: #fff3d6; border-radius: 10px; }

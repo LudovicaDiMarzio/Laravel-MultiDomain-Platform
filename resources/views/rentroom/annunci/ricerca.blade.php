@@ -10,9 +10,17 @@
 @endsection
 
 @section('content')
+
 <div class="rr-page-header rr-page-header--form">
     <h1>Cerco casa</h1>
 </div>
+
+@if ($blocco)
+
+    {{-- Ha già un cercasi aperto: al posto del form, il motivo ed il link all'annuncio bloccante --}}
+    <x-rentroom.blocco-annuncio :blocco="$blocco" />
+
+@else
 
 <form method="POST" action="{{ route('rentroom.annunci.studente.store', 'cercasi') }}" class="rr-form">
     @csrf
@@ -77,5 +85,7 @@
         <a href="{{ route('rentroom.home') }}" class="rr-btn">Annulla</a>
     </div>
 </form>
+
+@endif
 
 @endsection

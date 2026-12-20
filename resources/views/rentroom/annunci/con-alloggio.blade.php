@@ -1,11 +1,11 @@
-{{-- Form di "cerco coinquilino" e di "subentro". Due passi nella stessa pagina:
-     1) senza $appartamento: si chiede il codice dato dal proprietario (richiesta GET, senza salvare nulla);
-     2) con $appartamento: compare il resto del form, che viene salvato con una POST. --}}
+{{-- Form di "cerco coinquilino" e di "subentro". Tre possibilità, tutte calcolate dal server:
+     - $blocco: lo studente ha già un annuncio che glielo impedisce, si mostra il motivo al posto del form;
+     - passo 1 ($appartamento null): si chiede il coside dato dal proprietario (richiesta GET, senza salvare nulla);
+     - passo 2: il resto del form, salvato con una POST. Il menu "Cosa offri" elenca già le sole scelte possibili. --}}
 @extends('rentroom.layouts.layout')
 
 @use('App\Models\RentRoom\Annuncio')
 @use('App\Models\RentRoom\Enums\TipoAnnuncio')
-@use('App\Models\RentRoom\Enums\TipologiaAlloggio')
 
 @php
     $isSubentro = $tipoAnnuncio === TipoAnnuncio::Subentro;
@@ -20,11 +20,17 @@
 @endsection
 
 @section('content')
+
 <div class="rr-page-header rr-page-header--form">
     <h1>{{ $titoloPagina }}</h1>
 </div>
 
-@if ($appartamento === null)
+@if ($blocco)
+
+    {{-- Ha già un annuncio dello stesso tipo aperto --}}
+    <x-rentroom.blocco-annuncio :blocco="$blocco" />
+
+@elseif ($appartamento === null)
 
     {{-- ===================== PASSO 1: codice dell'appartamento ===================== --}}
     <form method="GET" action="{{ route('rentroom.annunci.studente.create', $slug) }}" class="rr-form">
@@ -41,7 +47,7 @@
 
         <div class="rr-form__actions">
             <button type="submit" class="rr-btn rr-btn--primary">Continua</button>
-            <a href="{{ route('rentroom.annunci.miei') }}" class="rr-btn">Annulla</a>
+            <a href="{{ url()->previous(route('rentroom.annunci.miei')) }}" class="rr-btn">Annulla</a>
         </div>
     </form>
 
@@ -51,13 +57,13 @@
     <form method="POST" action="{{ route('rentroom.annunci.studente.store', $slug) }}" class="rr-form">
         @csrf
 
+        {{-- Il codice resta nel form: il server ritrova l'appartamento da lì (nessun id arriva dal browser) --}}
+        <input type="hidden" name="codice" value="{{ $appartamento->codice }}">
+
         {{-- Errore generale (es. limiti sugli annunci già aperti dello studente) --}}
         @error('annuncio')
             <div class="rr-banner">{{ $message }}</div>
         @enderror
-
-        {{-- Il codice resta nel form: il server ritrova l'appartamento da lì (nessun id arriva dal browser) --}}
-        <input type="hidden" name="codice" value="{{ $appartamento->codice }}">
 
         {{-- Riepilogo: solo città e zona, l'indirizzo preciso non si mostra a chi conosce il codice --}}
         <div class="rr-code-box">
@@ -76,36 +82,35 @@
 
         <div class="rr-form__grid">
 
-            {{-- Cosa si libera / si offre: una stanza intera o un posto letto --}}
-            <fieldset class="rr-field rr-form__full rr-fieldset">
-                <legend>{{ $isSubentro ? 'Cosa lasci' : 'Cosa offri' }} <span class="rr-field__req">*</span></legend>
-                <div class="rr-choice-group">
-                    @foreach ([TipologiaAlloggio::Stanza, TipologiaAlloggio::PostoLetto] as $tipologia)
-                        <label class="rr-choice">
-                            <input type="radio" name="tipologia" value="{{ $tipologia->value }}"
-                                   @checked(old('tipologia', TipologiaAlloggio::Stanza->value) === $tipologia->value) required>
-                            <span>{{ $tipologia->etichetta() }}</span>
-                        </label>
-                    @endforeach
-                </div>
-                @error('tipologia')
-                    <small class="rr-field__error">{{ $message }}</small>
-                @enderror
-            </fieldset>
-
+            {{-- Cosa si offre: una voce per ogni stanza intera e per ogni posto letto delle stanze condivise.
+                 Le voci che i limiti dello studente non permettono sono già disabilitate, e i motivi stanno sotto. --}}
             <div class="rr-field rr-form__full">
-                <label for="stanza_id">{{ $isSubentro ? 'Quale stanza lasci?' : 'In quale stanza?' }} <span class="rr-field__req">*</span></label>
-                <select id="stanza_id" name="stanza_id" required>
-                    <option value="">Seleziona una stanza</option>
-                    @foreach ($appartamento->stanze as $stanza)
-                        <option value="{{ $stanza->id }}" @selected((string) old('stanza_id') === (string) $stanza->id)>
-                            {{ $stanza->nome }} - {{ $stanza->posti_letto }} {{ $stanza->posti_letto == 1 ? 'posto letto' : 'posti letto' }}
-                        </option>
+                <label for="alloggio">{{ $isSubentro ? 'Cosa lasci' : 'Cosa offri' }} <span class="rr-field__req">*</span></label>
+
+                <select id="alloggio" name="alloggio" required>
+                    <option value="">Seleziona una stanza o un posto letto</option>
+                    @foreach ($alloggi as $gruppo => $voci)
+                        <optgroup label="{{ $gruppo }}">
+                            @foreach ($voci as $voce)
+                                <option value="{{ $voce['valore'] }}"
+                                        @selected(old('alloggio') === $voce['valore'])
+                                        @disabled($voce['blocco'])>
+                                    {{ $voce['etichetta'] }}@if ($voce['blocco']) (non disponibile)@endif
+                                </option>
+                            @endforeach
+                        </optgroup>
                     @endforeach
                 </select>
-                @error('stanza_id')
-                    <small class="rr-field__error">{{ $message }}</small>
-                @enderror
+
+                <x-rentroom.elenco-motivi :motivi="$bloccate" />
+                <x-rentroom.elenco-motivi :motivi="$avvertite" :avviso="true" />
+
+                {{-- La scelta arriva come "tipologia:id": la Request la divide in tipologia e stanza, quindi
+                     l'errore può essere su uno dei due campi --}}
+                @php $erroreAlloggio = $errors->first('alloggio') ?: $errors->first('tipologia') ?: $errors->first('stanza_id'); @endphp
+                @if ($erroreAlloggio)
+                    <small class="rr-field__error">{{ $erroreAlloggio }}</small>
+                @endif
             </div>
 
             <x-rentroom.field name="titolo" label="Titolo dell'annuncio" required wide maxlength="150"
@@ -141,7 +146,7 @@
 
         <div class="rr-form__actions">
             <button type="submit" class="rr-btn rr-btn--primary">Invia per l'approvazione</button>
-            <a href="{{ route('rentroom.home') }}" class="rr-btn">Annulla</a>
+            <a href="{{ route('rentroom.annunci.studente.create', $slug) }}" class="rr-btn">Annulla</a>
         </div>
     </form>
 

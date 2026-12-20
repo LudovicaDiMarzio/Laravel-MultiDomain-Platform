@@ -75,6 +75,13 @@ class AnnuncioStudenteRequest extends FormRequest
         if (is_string($this->input('codice'))) {
             $this->merge(['codice' => Str::upper(trim($this->input('codice')))]);
         }
+
+        // Il menu "Cosa offri" invia un solo valore "tipologia:id" (es. "posto_letto:12"): lo divide
+        // nei due campi che le regole conoscono.
+        if (is_string($this->input('alloggio')) && str_contains($this->input('alloggio'), ':')) {
+            [$tipologia, $stanza] = explode(':', $this->input('alloggio'), 2);
+            $this->merge(['tipologia' => $tipologia, 'stanza_id' => $stanza]);
+        }
     }
 
     /**
