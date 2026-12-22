@@ -8,13 +8,26 @@ use App\Models\RentRoom\Appartamento;
 /**
  * Chi può fare cosa sugli appartamenti.
  * Nota: Laravel associa da solo la Policy al Model Appartamento.
- * Ognuno gestisce solo gli appartamenti che ha inserito. L'elenco "i miei
- * appartamenti" è già limitato dal controller, quindi non serve un permesso per la visualizzazione.
+ * 
+ * Solo i proprietari gestiscono appartamenti e ciascuno solo i propri. Come per gli annunci,
+ * la Policy autorizza un'azione su un appartamento: quali appartamenti compaiono nell'elenco "I miei
+ * appartamenti" lo decide la query del controller (la relazione $utente->appartamenti()).
  */
 class AppartamentoPolicy
 {
     /**
-     * Solo gli utenti con ruolo 'proprietario' possono inserire nuovi appartamenti.
+     * Solo i proprietari accedono alla sezione di gestione degli immobili.
+     * 
+     * @param Utente $utente
+     * @return bool
+     */
+    public function viewAny(Utente $utente): bool
+    {
+        return $utente->isProprietario();
+    }
+
+    /**
+     * Solo i proprietari inseriscono nuovi appartamenti.
      * 
      * @param Utente $utente
      * @return bool
@@ -25,7 +38,7 @@ class AppartamentoPolicy
     }
 
     /**
-     * Si può modificare solo un appartamento che si è inserito.
+     * Si modifica solo un appartamento di cui si è proprietari.
      * 
      * @param Utente $utente
      * @param Appartamento $appartamento
@@ -33,13 +46,12 @@ class AppartamentoPolicy
      */
     public function update(Utente $utente, Appartamento $appartamento): bool
     {
-        // (int): la colonna non ha un cast e potrebbe arrivare come testo.
-        return $utente->isProprietario()
-            && (int) $appartamento->proprietario_id === $utente->id;
+        return $appartamento->appartieneA($utente);
     }
 
     /**
-     * Si può eliminare solo un appartamento che si è inserito.
+     * Si elimina solo un appartamento di cui si è proprietari. L'eliminazione è comunque impedita
+     * dalla regola I1 se l'appartamento ha annunci aperti, ma quella è una regola di business, non un permesso.
      * 
      * @param Utente $utente
      * @param Appartamento $appartamento
@@ -47,17 +59,8 @@ class AppartamentoPolicy
      */
     public function delete(Utente $utente, Appartamento $appartamento): bool
     {
-        return $this->update($utente, $appartamento);
+        return $appartamento->appartieneA($utente);
     }
 
-    /**
-     * Solo gli utenti con ruolo 'proprietario' possono accedere alla sezione di gestione degli immobili.
-     * 
-     * @param Utente $utente
-     * @return bool
-     */
-    public function viewAny(Utente $utente): bool
-    {
-        return $utente->isProprietario();
-    }
+    
 }

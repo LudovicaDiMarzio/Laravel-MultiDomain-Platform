@@ -31,7 +31,9 @@
     <div class="rr-card__body">
         <h3 class="rr-card__place">{{ $luogo ?: "L'Aquila" }}</h3>
 
-        <p class="rr-card__meta">{{ $annuncio->testoDisponibilita() }}</p>
+        <p class="rr-card__meta">
+            <x-rentromm.disponibilita-annuncio :annuncio="$annuncio" />
+        </p>
 
         {{-- Appartamento intero: la composizione viene dall'appartamento, non dall'annuncio --}}
         @if ($annuncio->tipologia === TipologiaAlloggio::AppartamentoIntero && $appartamento)

@@ -118,4 +118,16 @@ class Appartamento extends Model
 
         return $codice === '' ? null : static::where('codice', $codice)->first();
     }
+
+    /**
+     * Indica se l'utente è il proprietario dell'appartamento.
+     * 
+     * @param Utente $utente
+     * @return bool
+     */
+    public function appartieneA(Utente $utente): bool
+    {
+        // (int): la colonna non ha un cast e potrebbe arrivare come testo.
+        return (int) $this->proprietario_id === $utente->id;
+    }
 }

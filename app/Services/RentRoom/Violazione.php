@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Services\RentRoom;
+
+use Illuminate\Support\Collection;
+
+/**
+ * Una regola di business violata, restituita dalle classi di regole al posto di un testo.
+ * Contiene cosa è stato violato (codice), gli annunci coinvolti e qualche parametro per il messaggio.
+ * Il testo si ottiene solo quando serve, con messaggio(): le regole non lo chiamano mai.
+ */
+final class Violazione
+{
+    /**
+     * Gli annunci che causano la violazione (vuoto per le regole sul singolo annuncio).
+     *
+     * @var Collection
+     */
+    public readonly Collection $annunci;
+
+    /**
+     * @param  CodiceViolazione  $codice  la regola violata
+     * @param  Collection|null  $annunci  gli annunci coinvolti (altri annunci in conflitto)
+     * @param  array<string, scalar|null>  $parametri  valori da inserire nel testo (es. ['posti' => 3])
+     */
+    public function __construct(
+        public readonly CodiceViolazione $codice,
+        ?Collection $annunci = null,
+        public readonly array $parametri = [],
+    ) {
+        $this->annunci = $annunci ?? new Collection();
+    }
+
+    /**
+     * Il testo della violazione, dal file lang/it/rentroom.php. Descrive solo il fatto: l'invito a
+     * fare qualcosa (es. "chiudi l'altro annuncio") lo aggiunge chi lo mostra, in base al contesto.
+     *
+     * Si indica la lingua perché il modulo è in italiano mentre l'applicazione è configurata in inglese.
+     *
+     * @return string
+     */
+    public function messaggio(): string
+    {
+        return trans('rentroom.violazioni.' . $this->codice->value, $this->parametri, 'it');
+    }
+}

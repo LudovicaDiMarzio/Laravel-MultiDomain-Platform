@@ -42,7 +42,7 @@
                     </p>
                     <p class="rr-row__meta">
                         € {{ number_format($annuncio->prezzo_mensile, 0, ',', '.') }} / mese
-                        · {{ $annuncio->testoDisponibilita() }}
+                        · <x-rentroom.disponibilita-annuncio :annuncio="$annuncio" />
                         @if ($annuncio->coinquilini_presenti) · {{ $annuncio->coinquilini_presenti }} persone già presenti @endif
                     </p>
 
@@ -93,7 +93,7 @@
                         data-conferma="Lo studente vedrà l'annuncio come rifiutato."
                         data-conferma-etichetta="Rifiuta" data-conferma-pericolo
                         @csrf
-                        {{-- TODO: DEVO ELIMINARE IL BUTTON QUI SOTTO? --}}
+                        {{-- TODO: DEVO ELIMINARE IL BUTTON QUI SOTTO? FORSE DEVO METTERLO FUORI DAL FORM --}}
                         <button type="submit" class="rr-btn rr-btn--small rr-btn--danger">Rifiuta</button>
                     </form>
                 </div>
