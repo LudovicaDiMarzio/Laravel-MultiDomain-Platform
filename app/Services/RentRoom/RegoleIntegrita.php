@@ -53,7 +53,7 @@ class RegoleIntegrita
     {
         $aperti = $aperti->where('appartamento_id', $appartamento->id);
 
-        // Le stanze inviate che esistono già, per id.
+        // Le stanze inviate che esistono già, per id (quelle senza id sono stanza nuove, che non possono ancora avere annunci).
         $inviate = collect($stanzeInviate)
             ->filter(fn (array $stanza) => ! empty($stanza['id']))
             ->keyBy(fn (array $stanza) => (int) $stanza['id']);
@@ -62,13 +62,15 @@ class RegoleIntegrita
             $suStanza = $aperti->where('stanza_id', $stanza->id);
 
             // I2: una stanza salvata che non è più nel form viene rimossa.
-            if (! $inviate->has($stanza->id)) {
+            if (! $inviate->has($stanza->id)) { // Se la stanza salvata non compare più nel form, la si sta rimuovando
                 if ($suStanza->isNotEmpty()) {
                     return new Violazione(CodiceViolazione::StanzaConAnnunciAperti, $suStanza, ['stanza' => $stanza->nome]);
                 }
 
                 continue;
             }
+
+            // Da qui in poi la stanza è stata mantenuta, quindi può cambiare solo il numero di posti.
 
             // I3: i posti letto non scendono sotto gli annunci per posto letto aperti.
             $postiLetto = $suStanza->where('tipologia', TipologiaAlloggio::PostoLetto);
@@ -77,7 +79,7 @@ class RegoleIntegrita
                 continue;
             }
 
-            $minimo = max($postiLetto->count(), 2);
+            $minimo = max($postiLetto->count(), 2); // il 2 viene dalla regola C3: un posto si offre solo in una stanza con almeno 2 posti.
 
             if ((int) $inviate[$stanza->id]['posti_letto'] < $minimo) {
                 return new Violazione(CodiceViolazione::PostiLettoSottoAnnunci, $postiLetto, [

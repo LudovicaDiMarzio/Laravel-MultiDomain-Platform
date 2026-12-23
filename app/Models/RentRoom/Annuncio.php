@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Il Model conosce le proprie condizioni temporali (scaduto, attivo, aperto, in corso) e le proprie
  * transizioni di stato. Non decide se un'operazione sia autorizzata (compito della Policy) né se le 
  * regole di business siano rispettate (compito delle classi di regole): chi chiama una transiazione 
- * ha già fatto questi controlli.
+ * ha già fatto questi controlli e salva.
  * 
  * Tre insiemi, ciascuno con il suo scope (SQL) ed il suo predicato (PHP), da tenere allineati:
  * - in corso: stato attivo o in approvazione, anche se scaduto;
@@ -191,7 +191,6 @@ class Annuncio extends Model
     public function chiudi(): void 
     {
         $this->stato = StatoAnnuncio::Chiuso;
-        //$this->save(); TODO: NON SONO D'ACCORDO A FARE IL SAVE IN QUESTI METODI
     }
 
     /**
@@ -202,7 +201,6 @@ class Annuncio extends Model
     public function rifiuta(): void
     {
         $this->stato = StatoAnnuncio::Rifiutato;
-        //$this->save(); TODO
     }
 
     /**
@@ -214,7 +212,6 @@ class Annuncio extends Model
     {
         $this->stato = StatoAnnuncio::Attivo;
         $this->scade_il = today()->addDays(self::DURATA_GIORNI);
-        //$this->save(); TODO
     }
 
     /**
@@ -277,7 +274,7 @@ class Annuncio extends Model
      * @param Utente|int $autore l'utente o il suo id
      * @return void
      */
-    public function scopeDiAutore(Builder $query, Utente $autore): void
+    public function scopeDiAutore(Builder $query, Utente|int $autore): void
     {
         $query->where('autore_id', $autore instanceof Utente ? $autore->id : $autore);
     }

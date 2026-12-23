@@ -30,13 +30,26 @@ return [
         'stanza_mancante' => 'Scegli la stanza.',
         'stanza_non_dell_appartamento' => "La stanza scelta non appartiene all'appartamento.",
         'posto_letto_in_stanza_singola' => 'Un posto letto si offre in una stanza con almeno 2 posti letto: «:stanza» va offerta come stanza intera.',
+        'appartamento_non_del_proprietario' => 'L\'appartamento scelto non è tuo.',
         'coinquilini_nessun_posto_libero' => "L'appartamento ha :totali posti letto in tutto: con :presenti persone già presenti non c'è nessun posto libero da offrire.",
         'coinquilini_oltre_capienza' => "Non possono esserci più di :totali persone: sono i posti letto dell'appartamento.",
+
+        // P: ciclo di vita
+        'stato_cambiato' => "L'annuncio è cambiato nel frattempo: ricarica la pagina e riprova.",
 
         // I: integrità dell'appartamento
         'appartamento_con_annunci_aperti' => "L'appartamento ha annunci attivi o in approvazione: non si può eliminare.",
         'stanza_con_annunci_aperti' => 'La stanza «:stanza» ha annunci attivi o in approvazione: non si può rimuovere.',
         'posti_letto_sotto_annunci' => 'La stanza «:stanza» ha :annunci annunci per posto letto aperti: non puoi scendere sotto :minimo posti letto.',
+    ],
+
+    /**
+     * Testi dei form guidati (ScelteAlloggio): non sono violazioni di una regola, ma riepiloghi 
+     * quando una scelta è bloccata in tutte le stanza insieme.
+     */
+    'scelte' => [
+        'tutte_le_stanze_occupate' => 'Tutte le stanze hanno già un annuncio attivo.',
+        'nessun_posto_letto' => 'In nessuna stanza si può offrire un posto letto.',
     ],
 
 ];

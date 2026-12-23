@@ -5,14 +5,19 @@ namespace App\Services\RentRoom;
 use Illuminate\Support\Collection;
 
 /**
+ * Oggetto-valore. 
  * Una regola di business violata, restituita dalle classi di regole al posto di un testo.
  * Contiene cosa è stato violato (codice), gli annunci coinvolti e qualche parametro per il messaggio.
  * Il testo si ottiene solo quando serve, con messaggio(): le regole non lo chiamano mai.
  */
-final class Violazione
+final class Violazione // final perché non è pensata per essere ereditata e estesa da altre classi. Si tratta di un semplice contenitore di dati.
 {
     /**
      * Gli annunci che causano la violazione (vuoto per le regole sul singolo annuncio).
+     * readonly perché la proprietà si assegna una volta sola nel costruttore e non può essere modificata (una violazione
+     *  è un fatto già accaduto, non si può cambiare il codice dopo che la regola l'ha prodotta).
+     * Grazie a readonly è sicuro rendere la proprietà public, in modo che chi usa la violazione può leggere
+     * direttamente $violazione->annunci senza metodi come getAnnunci()
      *
      * @var Collection
      */

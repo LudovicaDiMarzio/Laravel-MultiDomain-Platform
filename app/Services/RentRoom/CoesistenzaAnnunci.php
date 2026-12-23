@@ -7,7 +7,6 @@ use App\Models\RentRoom\Enums\TipoAnnuncio;
 use App\Models\RentRoom\Enums\TipologiaAlloggio;
 use App\Models\RentRoom\Stanza;
 use Illuminate\Support\Collection;
-use App\Services\RentRoom\Violazione;
 use LogicException;
 
 /**
@@ -76,6 +75,7 @@ class CoesistenzaAnnunci
 
         // Solo gli annunci dello stesso appartamento possono sovrapporsi (per D lo sono già; per A l'insieme
         // dell'autore può comprendere appartamenti diversi).
+        // Il filter tiene solo gli annunci dello stesso appartamente del candidato e scarta gli altri.
         $altri = $altri->filter(fn (Annuncio $altro) => (int) $altro->appartamento_id === (int) $candidato->appartamento_id);
 
         if ($altri->isEmpty()) {
