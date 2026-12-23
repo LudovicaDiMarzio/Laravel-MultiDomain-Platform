@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\RentRoom\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\RentRoom\RegisterRequest;
+use App\Http\Requests\RentRoom\Auth\RegisterRequest;
 use App\Models\RentRoom\Utente;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;

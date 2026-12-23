@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\RentRoom;
+namespace App\Http\Requests\RentRoom\Auth;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;

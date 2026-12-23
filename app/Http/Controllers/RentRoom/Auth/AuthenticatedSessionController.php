@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\RentRoom\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\RentRoom\LoginRequest;
+use App\Http\Requests\RentRoom\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

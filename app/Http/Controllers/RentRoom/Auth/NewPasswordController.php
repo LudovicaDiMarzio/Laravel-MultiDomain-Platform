@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\RentRoom\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\RentRoom\ResetPasswordRequest;
+use App\Http\Requests\RentRoom\Auth\ResetPasswordRequest;
 use App\Models\RentRoom\Utente;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;

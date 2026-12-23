@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\RentRoom\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\RentRoom\ForgotPasswordRequest;
+use App\Http\Requests\RentRoom\Auth\ForgotPasswordRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;

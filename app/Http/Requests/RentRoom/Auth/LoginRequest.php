@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\RentRoom;
+namespace App\Http\Requests\RentRoom\Auth;
 
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;

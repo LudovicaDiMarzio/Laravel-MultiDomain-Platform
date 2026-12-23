@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\RentRoom;
+namespace App\Http\Requests\RentRoom\Auth;
 
 use App\Models\RentRoom\Enums\RuoloUtente;
 use App\Models\RentRoom\Utente;
