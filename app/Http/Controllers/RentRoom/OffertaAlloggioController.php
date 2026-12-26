@@ -79,7 +79,7 @@ class OffertaAlloggioController extends Controller implements HasMiddleware
     public function store(OffertaAlloggioRequest $request, PubblicazioneAnnunci $pubblicazione): RedirectResponse
     {
         try {
-            $annuncio = $pubblicazioe->pubblica(
+            $annuncio = $pubblicazione->pubblica(
                 $request->user('rentroom'),
                 TipoAnnuncio::OffertaAlloggio,
                 $request->validated()

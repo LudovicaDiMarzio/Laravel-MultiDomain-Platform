@@ -15,7 +15,7 @@ final class Violazione // final perché non è pensata per essere ereditata e es
     /**
      * Gli annunci che causano la violazione (vuoto per le regole sul singolo annuncio).
      * readonly perché la proprietà si assegna una volta sola nel costruttore e non può essere modificata (una violazione
-     *  è un fatto già accaduto, non si può cambiare il codice dopo che la regola l'ha prodotta).
+     * è un fatto già accaduto, non si può cambiare il codice dopo che la regola l'ha prodotta).
      * Grazie a readonly è sicuro rendere la proprietà public, in modo che chi usa la violazione può leggere
      * direttamente $violazione->annunci senza metodi come getAnnunci()
      *
@@ -47,5 +47,20 @@ final class Violazione // final perché non è pensata per essere ereditata e es
     public function messaggio(): string
     {
         return trans('rentroom.violazioni.' . $this->codice->value, $this->parametri, 'it');
+    }
+
+    /**
+     * Il testo della violazione seguito, quando ci sono annunci coinvolti, dall'invito a chiuderli.
+     * Per le violazioni che non dipendono da altri annunci (es. un campo incoerente) è uguale a messaggio().
+     * 
+     * @return string
+     */
+    public function messaggioConInvito(): string
+    {
+        if ($this->annunci->isEmpty()) {
+            return $this->messaggio();
+        }
+
+        return $this->messaggio() - ' ' . trans('rentroom.inviti.chiudi_annunci', [], 'it');
     }
 }
