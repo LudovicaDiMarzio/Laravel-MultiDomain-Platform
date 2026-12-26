@@ -4,7 +4,10 @@ namespace App\Http\Controllers\RentRoom;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\RentRoom\AppartamentoRequest;
+use App\Models\RentRoom\Annuncio;
 use App\Models\RentRoom\Appartamento;
+use App\Services\RentRoom\RegolaViolata;
+use App\Services\RentRoom\RegoleIntegrita;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +19,11 @@ use Illuminate\View\View;
  * Gestione del CRUD degli appartamenti e delle relative stanze per i proprietari.
  * Le rotte sono nel gruppo "auth:rentroom + verified". I permessi sono verificati
  * prima dell'esecuzione dei metodi (e prima della validazione) tramite AppartamentoPolicy.
+ * 
+ * Modifica ed eliminazione non devono invalidare gli annunci aperti (regole I, in RegoleIntegrita):
+ * si verificano dentro la transazione, dopo aver bloccato la riga dell'appartamento. È lo stesso blocco
+ * che prende PubblicazioneAnnunci, quindi una modifica ed una pubblicazione simultanee vengono eseguite
+ * una dopo l'altra.
  */
 class AppartamentoController extends Controller implements HasMiddleware
 {
@@ -113,21 +121,35 @@ class AppartamentoController extends Controller implements HasMiddleware
     }
 
     /**
-     * Aggiorna i dati dell'appartamento e sincronizza le sue stanze in transazione.
-     * I controlli di compatibilità con gli annunci aperti sono già stati eseguiti da AppartamentoRequest.
+     * Aggiorna i dati dell'appartamento e sincronizza le sue stanze in transazione, dopo aver verificato con 
+     * RegoleIntegrita (I2 e I3) che la nuova composizione non invalidi gli annunci aperti.
      *
-     * @param  AppartamentoRequest  $request
-     * @param  Appartamento  $appartamento
+     * @param AppartamentoRequest  $request
+     * @param Appartamento  $appartamento
+     * @param RegoleIntegrita $integrita
      * @return RedirectResponse
      */
-    public function update(AppartamentoRequest $request, Appartamento $appartamento): RedirectResponse
+    public function update(AppartamentoRequest $request, Appartamento $appartamento, RegoleIntegrita $integrita): RedirectResponse
     {
         $dati = $request->validated();
 
-        DB::connection('rentroom')->transaction(function () use ($appartamento, $dati): void {
-            $appartamento->update($dati);
-            $this->sincronizzaStanze($appartamento, $dati['stanze']);
-        });
+        try {
+            DB::connection('rentroom')->transaction(function () use ($appartamento, $dati, $integrita): void {
+                $bloccato = $this->bloccaConStanze($appartamento);
+
+                $violazione = $integrita->perModifica($bloccato, $dati['stanze'], $this->apertiDi($bloccato));
+
+                if ($violazione !== null) {
+                    // Lanciando l'eccezione la transizione viene annullata, senza modifiche.
+                    throw new RegolaViolata($violazione);
+                }
+
+                $bloccato->update($dati);
+                $this->sincronizzaStanze($bloccato, $dati['stanze']);
+            });
+        } catch (RegolaViolata $e) {
+            return back()->withInput()->withErrors(['stanze' => $e->violazione->messaggioConInvito()]);
+        }
 
         return redirect()
             ->route('rentroom.appartamenti.index')
@@ -179,27 +201,55 @@ class AppartamentoController extends Controller implements HasMiddleware
      * La vista chiede conferma prima di inviare la richiesta.
      * 
      * @param Appartamento $appartamento
+     * @param RegoleIntegrita $integrita
      * @return RedirectResponse
      */
-    public function destroy(Appartamento $appartamento): RedirectResponse
+    public function destroy(Appartamento $appartamento, RegoleIntegrita $integrita): RedirectResponse
     {
-        // Verifica se sull'appartamento (o su una qualsiasi delle sue stanze) esistono
-        // annunci ancora attivi o in attesa di approvazione da parte del proprietario.
-        $haAnnunciAperti = $appartamento->annunci()->aperti()->exists();
+        try{
+            DB::connection('rentroom')->transaction(function () use ($appartamento, $integrita): void {
+                $bloccato = $this->bloccaConStanze($appartamento);
 
-        if ($haAnnunciAperti) {
-            return back()->with(
-                'errore',
-                'Non puoi eliminare un appartamento con annunci attivi o in approvazione: chiudili prima.'
-            );
+                $violazione = $integrita->perEliminazione($bloccato, $this->apertiDi($bloccato));
+
+                if ($violazione !== null) {
+                    throw new RegolaViolata($violazione);
+                }
+
+                // Se ci sono solo annunci già chiusi, rifiutati o scaduti (oppure nessuno),
+                // l'eliminazione procede e rimuove a cascata stanze e storico annunci.
+                $bloccato->delete();
+            });
+        } catch (RegolaViolata $e) {
+            return back()->with('errore', $e->violazione->messaggioConInvito());
         }
 
-        // Se ci sono solo annunci già chiusi, rifiutati o scaduti (oopure nessuno),
-        // l'eliminazione procede e rimuove a cascata stanze e storico annunci.
-        $appartamento->delete();
-
         return redirect()
-            ->route('rentroom.appartamenti.index')
+            ->route('rentroom.appartamento.index')
             ->with('messaggio', 'Appartamento eliminato.');
+    }
+
+    /**
+     * Blocca la riga dell'appartamento fino alla fine della transazione e la restituisce con le stanze
+     * salvate, rilette dal database. L'appartamento arriva dalla rotta, letto prima della transazione: con 
+     * il blocco si lavora sui dati correnti e nessun altro può pubblicare o modificare nel frattempo.
+     * 
+     * @param Appartamento $appartamento
+     * @return Appartamento
+     */
+    public function bloccaConStanze(Appartamento $appartamento): Appartamento
+    {
+        return Appartamento::whereKey($appartamento->getKey())->lockForUpdate()->with('stanze')->firstOrFail();
+    }
+
+    /**
+     * Gli annunci aperti (attivi o in approvazione, non scaduti) di un appartamento, per le regole I.
+     * 
+     * @param Appartamento $appartamento
+     * @return \Illuminate\Database\Eloquent\Collection<int, Annuncio>
+     */
+    private function apertiDi(Appartamento $appartamento)
+    {
+        return Appartamento::aperti()->diAppartamento($appartamento)->get();
     }
 }
