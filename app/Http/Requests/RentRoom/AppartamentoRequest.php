@@ -2,16 +2,15 @@
 
 namespace App\Http\Requests\RentRoom;
 
-use App\Models\RentRoom\Appartamento;
-use App\Models\RentRoom\Enums\StatoAnnuncio;
-use App\Models\RentRoom\Enums\TipologiaAlloggio;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Validator;
 
 /**
  * Valida i dati di un appartamento inviati dal form, per la creazione e per la modifica,
- * inclusa la composizione delle stanze e la compatibilità con gli annunci aperti.
+ * inclusa la forma delle stanze (formati e limiti dei campi).
+ * La compatibilità della modifica con gli annunci aperti (non rimuovere stanze con annunci, non scendere 
+ * sotto i posti letto già in uso) non è qui: la verificano AppartamentoController e RegoleIntegrita, dentro la
+ * transazione che blocca l'appartamento, perché con una richiesta simultanea il controllo di una Request non basta.
  */
 class AppartamentoRequest extends FormRequest
 {
@@ -51,79 +50,6 @@ class AppartamentoRequest extends FormRequest
             'stanze.*.nome' => ['required', 'string', 'max:100'],
             'stanze.*.posti_letto' => ['required', 'integer', 'min:1', 'max:10'],
             'stanze.*.superficie' => ['nullable', 'integer', 'min:4', 'max:500'],
-        ];
-    }
-
-    /**
-     * Controlli aggiuntivi eseguiti dopo la validazione base (solo in fase di modifica):
-     * impedisce di eliminare stanze con annunci aperti o di ridurre i posti letto
-     * al di sotto degli annunci per posto letto già attivi o in approvazione.
-     *
-     * @return array<int, callable(Validator): void>
-     */
-    // TODO: c'è un modo più efficiente per fare questi controlli? Laravel offre qualcosa?
-    public function after(): array
-    {
-        return [
-            function (Validator $validator): void {
-                /** @var Appartamento|null $appartamento */
-                $appartamento = $this->route('appartamento');
-
-                // In creazione ($appartamento === null) o se ci sono già errori nei campi base, esce subito.
-                if (! $appartamento || $validator->errors()->isNotEmpty()) {
-                    return;
-                }
-
-                // Carica in un'unica query tutti gli annunci attivi o in approvazione dell'appartamento.
-                $annunciAperti = $appartamento->annunci()->aperti()->get(['stanza_id', 'tipologia']);
-
-                if ($annunciAperti->isEmpty()) {
-                    return;
-                }
-
-                // collect() trasforma l'array PHP $dati['stanze'] in un oggetto 
-                // Illuminate\Support\Collection, che mette a disposizione metodi concatenabili
-                // per manipolare insiemi di dati senza scrivere cicli foreach annidati.
-                $stanzeInviate = collect($this->input('stanze', []));
-                //pluck('id') estrae solo il valore della chiave 'id' da ciascuna stanza inviata dal form (es. ["5", "8", null],
-                // dove null corrisponde ad una nuova riga aggiunta con "+ Aggiungi stanza").
-                //filter() senza argomenti scarta tutti i valori vuoti (null, "", 0)
-                $idMantenuti = $stanzeInviate->pluck('id')->filter()->map(fn ($id) => (int) $id)->all(); //all() riconverte la Collection in un array PHP
-
-                // Verifica che nessuna stanza rimossa dal form abbia annunci aperti.
-                $haAnnunciSuStanzeRimosse = $annunciAperti
-                    ->whereNotNull('stanza_id')
-                    ->whereNotIn('stanza_id', $idMantenuti)
-                    ->isNotEmpty();
-
-                if ($haAnnunciSuStanzeRimosse) {
-                    $validator->errors()->add(
-                        'stanze',
-                        'Non puoi rimuovere una stanza che ha annunci attivi o in approvazione: chiudili prima.'
-                    );
-
-                    return;
-                }
-
-                // Conta gli annunci aperti per singolo posto letto raggruppati per stanza (zero query extra).
-                $annunciPerStanza = $annunciAperti
-                    ->where('tipologia', TipologiaAlloggio::PostoLetto)
-                    ->countBy('stanza_id');
-
-                foreach ($stanzeInviate as $datiStanza) {
-                    $idStanza = (int) ($datiStanza['id'] ?? 0);
-                    $occupati = $annunciPerStanza->get($idStanza, 0);
-
-                    if ($idStanza > 0 && (int) $datiStanza['posti_letto'] < $occupati) {
-                        $validator->errors()->add(
-                            'stanze',
-                            "La stanza \"{$datiStanza['nome']}\" ha già {$occupati} annunci attivi o in approvazione per posto letto: non puoi ridurre i posti letto al di sotto di questo numero."
-                        );
-
-                        return;
-                    }
-                }
-            },
         ];
     }
 
