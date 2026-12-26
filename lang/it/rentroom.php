@@ -52,4 +52,10 @@ return [
         'nessun_posto_letto' => 'In nessuna stanza si può offrire un posto letto.',
     ],
 
+    /**
+     * Inviti da aggiungere ad un messaggio, quando chi lo mostra sa cosa può fare l'utente.
+     */
+    'inviti' => [
+        'chiudi_annunci' => 'Chiudi prima gli annunci in conflitto.',
+    ],
 ];

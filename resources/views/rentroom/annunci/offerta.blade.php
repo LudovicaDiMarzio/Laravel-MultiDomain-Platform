@@ -34,6 +34,11 @@
       data-offerta-form data-url-miei="{{ route('rentroom.annunci.miei') }}">
     @csrf
 
+    {{-- Errore generale dalle regole di business (es. un annuncio comparso sullo stesso alloggio nel frattempo) --}}
+    @error('annuncio')
+        <div class="rr-banner">{{ $message }}</div>
+    @enderror
+    
     {{-- Cosa si può offrire su ogni appartamento, calcolato dal server: lo legge annuncio.js --}}
     <script type="application/json" data-disponibilita>@json($opzioni)</script>
 
