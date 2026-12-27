@@ -62,7 +62,7 @@ class AppartamentoController extends Controller implements HasMiddleware
         // "Elimina" per quelli che ne hanno (regola I1) e dice quanti sono.
         $apertiPerAppartamento = Annuncio::aperti()
             ->whereIn('appartamento_id', $appartamenti->modelKeys())
-            ->selectRaw('appartamento_id', 'count(*) as totale')
+            ->selectRaw('appartamento_id, count(*) as totale')
             ->groupBy('appartamento_id')
             ->pluck('totale', 'appartamento_id');
 
