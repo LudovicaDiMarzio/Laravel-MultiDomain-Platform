@@ -2,6 +2,7 @@
 
 @use('App\Models\RentRoom\Annuncio')
 @use('App\Models\RentRoom\Enums\TipologiaAlloggio')
+@use('App\Http\Middleware\RicordaProvenienzaForm')
 
 @section('title', 'Pubblica un annuncio | RentRoom')
 
@@ -19,7 +20,9 @@
     $appartamentoScelto = old('appartamento_id', $disponibili->count() === 1 ? $disponibili->first()->id : '');
     $tipologiaScelta = old('tipologia', TipologiaAlloggio::Stanza->value);
     $stanzaScelta = old('stanza_id');
-    $nessunoDisponibile = $disponibili->isEmpty();
+
+    // Il primo errore del form: il campo corrispondente prende il focus.
+    $primoErrore = $errors->keys()[0] ?? null;
 @endphp
 
 @section('content')
@@ -27,6 +30,13 @@
 <div class="rr-page-header rr-page-header--form">
     <h1>Pubblica un annuncio</h1>
 </div>
+
+@if ($blocco ?? null)
+
+    {{-- Ogni appartamento è già occupato dai suoi annunci attivi: un solo motivo al posto del form --}}
+    <x-rentroom.blocco-annuncio :blocco="$blocco" />
+
+@else
 
 {{-- data-offerta-form: annuncio.js lo usa per disabilitare le scelte che darebbero un conflitto;
      data-url-miei: base dei link agli annunci in conflitto --}}
@@ -42,19 +52,13 @@
     {{-- Cosa si può offrire su ogni appartamento, calcolato dal server: lo legge annuncio.js --}}
     <script type="application/json" data-disponibilita>@json($opzioni)</script>
 
-    @if ($nessunoDisponibile)
-        <div class="rr-banner">
-            Tutti i tuoi appartamenti hanno già annunci attivi che occupano ogni possibilità: chiudine qualcuno
-            da <a href="{{ route('rentroom.annunci.miei') }}">I miei annunci</a> per poterne pubblicare altri.
-        </div>
-    @endif
-
     <div class="rr-form__grid">
 
         {{-- Appartamento: ogni voce dice quanti annunci attivi ha; è disabilitata se non si può offrire più nulla --}}
         <div class="rr-field rr-form__full">
             <label for="appartamento_id">Appartamento <span class="rr-field__req">*</span></label>
-            <select id="appartamento_id" name="appartamento_id" required data-appartamento-select>
+            <select id="appartamento_id" name="appartamento_id" required data-appartamento-select
+                    @if ($primoErrore === 'appartamento_id') autofocus @endif>
                 @if ($appartamenti->count() > 1)
                     <option value="">Seleziona un appartamento</option>
                 @endif
@@ -83,7 +87,8 @@
                     <label class="rr-choice">
                         <input type="radio" name="tipologia" value="{{ $tipologia->value }}"
                                data-etichetta="{{ $tipologia->etichetta() }}"
-                               @checked($tipologiaScelta === $tipologia->value) required data-tipologia>
+                               @checked($tipologiaScelta === $tipologia->value) required data-tipologia
+                               @if ($primoErrore === 'tipologia' && $loop->first) autofocus @endif>
                         <span>{{ $tipologia->etichetta() }}</span>
                     </label>
                 @endforeach
@@ -95,11 +100,12 @@
         </fieldset>
 
         {{-- Stanza: visibile solo per "Stanza" e "Posto letto". Le opzioni di tutti gli appartamenti
-             sono nell'HTML; annuncio.js mostra solo quelle dell'appartamento scelto e diabilita
+             sono nell'HTML; annuncio.js mostra solo quelle dell'appartamento scelto e disabilita
              quelle non disponibili per la tipologia scelta. --}}
         <div class="rr-field rr-form__full" data-stanza-campo>
             <label for="stanza_id">Stanza <span class="rr-field__req">*</span></label>
-            <select id="stanza_id" name="stanza_id" required data-stanza-select>
+            <select id="stanza_id" name="stanza_id" required data-stanza-select
+                    @if ($primoErrore === 'stanza_id') autofocus @endif>
                 <option value="">Seleziona una stanza</option>
                 @foreach ($appartamenti as $appartamento)
                     @foreach ($appartamento->stanze as $stanza)
@@ -148,9 +154,11 @@
     </p>
 
     <div class="rr-form__actions">
-        <button type="submit" class="rr-btn rr-btn--primary" @disabled($nessunoDisponibile)>Pubblica</button>
-        <a href="{{ route('rentroom.annunci.miei') }}" class="rr-btn">Annulla</a>
+        <button type="submit" class="rr-btn rr-btn--primary">Pubblica</button>
+        <a href="{{ RicordaProvenienzaForm::destinazione() }}" class="rr-btn">Annulla</a>
     </div>
 </form>
+
+@endif
 
 @endsection

@@ -1,16 +1,30 @@
 {{-- Form di "cerco coinquilino" e di "subentro". Tre possibilità, tutte calcolate dal server:
      - $blocco: lo studente ha già un annuncio che glielo impedisce, si mostra il motivo al posto del form;
-     - passo 1 ($appartamento null): si chiede il coside dato dal proprietario (richiesta GET, senza salvare nulla);
+       lo stesso se ogni scelta dell'appartamento è bloccata ($bloccoTotale);
+     - passo 1 ($appartamento null): si chiede il codice dato dal proprietario (richiesta GET, senza salvare nulla);
      - passo 2: il resto del form, salvato con una POST. Il menu "Cosa offri" elenca già le sole scelte possibili. --}}
 @extends('rentroom.layouts.layout')
 
 @use('App\Models\RentRoom\Annuncio')
 @use('App\Models\RentRoom\Enums\TipoAnnuncio')
+@use('App\Http\Middleware\RicordaProvenienzaForm')
 
 @php
     $isSubentro = $tipoAnnuncio === TipoAnnuncio::Subentro;
     $titoloPagina = $isSubentro ? 'Annuncio di subentro' : 'Annuncio cercasi coinquilino';
     $slug = $tipoAnnuncio->slug();
+
+    // Posti letto dell'intero appartamento (nel passo 1 non c'è ancora): è il limite per le persone presenti (C5).
+    // Cercasi coinquilino: ne deve restare almeno uno libero da offrire; subentro: le persone non superano i posti.
+    $postiTotali = $appartamento?->stanze->sum('posti_letto') ?? 0;
+    $massimoPresenti = $isSubentro ? max(1, $postiTotali) : max(1, $postiTotali - 1);
+    $etichettaPosti = $postiTotali === 1 ? '1 posto letto' : "{$postiTotali} posti letto";
+    $suggerimentoPresenti = $isSubentro
+        ? "Facoltativo. L'appartamento ha {$etichettaPosti} in tutto."
+        : "L'appartamento ha {$etichettaPosti} in tutto: deve restarne almeno uno libero da offrire.";
+
+    // Il primo errore del form: il campo corrispondente prende il focus (vedi anche x-rentroom.field).
+    $primoErrore = $errors->keys()[0] ?? null;
 @endphp
 
 @section('title', $titoloPagina.' | RentRoom')
@@ -47,9 +61,14 @@
 
         <div class="rr-form__actions">
             <button type="submit" class="rr-btn rr-btn--primary">Continua</button>
-            <a href="{{ url()->previous(route('rentroom.annunci.miei')) }}" class="rr-btn">Annulla</a>
+            <a href="{{ RicordaProvenienzaForm::destinazione() }}" class="rr-btn">Annulla</a>
         </div>
     </form>
+
+@elseif ($bloccoTotale ?? null)
+
+    {{-- Ogni scelta dell'appartamento è bloccata dagli annunci già aperti: un solo motivo al posto del form --}}
+    <x-rentroom.blocco-annuncio :blocco="$bloccoTotale" />
 
 @else
 
@@ -87,7 +106,8 @@
             <div class="rr-field rr-form__full">
                 <label for="alloggio">{{ $isSubentro ? 'Cosa lasci' : 'Cosa offri' }} <span class="rr-field__req">*</span></label>
 
-                <select id="alloggio" name="alloggio" required>
+                <select id="alloggio" name="alloggio" required
+                        @if (in_array($primoErrore, ['alloggio', 'tipologia', 'stanza_id'], true)) autofocus @endif>
                     <option value="">Seleziona una stanza o un posto letto</option>
                     @foreach ($alloggi as $gruppo => $voci)
                         <optgroup label="{{ $gruppo }}">
@@ -135,9 +155,11 @@
 
             <x-rentroom.field name="deposito_cauzionale" label="Deposito cauzionale (€)" type="number" min="0" max="10000" />
 
-            <x-rentroom.field name="coinquilini_presenti" label="Coinquilini presenti" type="number" min="1" max="10"
+            {{-- Regola C5: le persone presenti si confrontano con i posti letto dell'intero appartamento --}}
+            <x-rentroom.field name="coinquilini_presenti" label="Persone che vivono nell'appartamento (te compreso)"
+                              type="number" min="1" :max="$massimoPresenti"
                               :required="! $isSubentro"
-                              :hint="$isSubentro ? 'Facoltativo: quante persone vivono nell\'appartamento, te compreso.' : 'Quante persone vivono già nell\'appartamento, te compreso.'" />
+                              :hint="$suggerimentoPresenti" />
 
             <x-rentroom.field name="disponibile_dal" :label="$isSubentro ? 'Da quando si libera' : 'Disponibile dal'" type="date"
                               :required="$isSubentro"
@@ -146,7 +168,7 @@
 
         <div class="rr-form__actions">
             <button type="submit" class="rr-btn rr-btn--primary">Invia per l'approvazione</button>
-            <a href="{{ route('rentroom.annunci.studente.create', $slug) }}" class="rr-btn">Annulla</a>
+            <a href="{{ RicordaProvenienzaForm::destinazione() }}" class="rr-btn">Annulla</a>
         </div>
     </form>
 

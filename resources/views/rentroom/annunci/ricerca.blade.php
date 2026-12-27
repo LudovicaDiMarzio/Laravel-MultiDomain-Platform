@@ -2,12 +2,18 @@
 
 @use('App\Models\RentRoom\Annuncio')
 @use('App\Models\RentRoom\Enums\TipologiaAlloggio')
+@use('App\Http\Middleware\RicordaProvenienzaForm')
 
 @section('title', 'Pubblica un annuncio Cercasi | RentRoom')
 
 @section('pageCSS')
     @vite(['resources/css/rentroom/styleAnnunci.css'])
 @endsection
+
+@php
+    // Il primo errore del form: il campo corrispondente prende il focus (i campi x-rentroom.field lo fanno da soli).
+    $primoErrore = $errors->keys()[0] ?? null;
+@endphp
 
 @section('content')
 
@@ -40,7 +46,7 @@
         {{-- Cosa si cerca: facoltativo --}}
         <div class="rr-field">
             <label for="tipologia">Cosa cerchi</label>
-            <select id="tipologia" name="tipologia">
+            <select id="tipologia" name="tipologia" @if ($primoErrore === 'tipologia') autofocus @endif>
                 <option value="">Indifferente</option>
                 @foreach (TipologiaAlloggio::cases() as $tipologia)
                     <option value="{{ $tipologia->value }}" @selected(old('tipologia') === $tipologia->value)>
@@ -56,7 +62,7 @@
         {{-- Polo vicino al quale si vorrebbe abitare: facoltativo --}}
         <div class="rr-field">
             <label for="polo_preferito_id">Vicino a quale polo universitario vorresti abitare?</label>
-            <select id="polo_preferito_id" name="polo_preferito_id">
+            <select id="polo_preferito_id" name="polo_preferito_id" @if ($primoErrore === 'polo_preferito_id') autofocus @endif>
                 <option value="">Nessuna preferenza</option>
                 @foreach ($poli as $polo)
                     <option value="{{ $polo->id }}" @selected((string) old('polo_preferito_id') === (string) $polo->id)>
@@ -82,7 +88,7 @@
 
     <div class="rr-form__actions">
         <button type="submit" class="rr-btn rr-btn--primary">Pubblica</button>
-        <a href="{{ route('rentroom.home') }}" class="rr-btn">Annulla</a>
+        <a href="{{ RicordaProvenienzaForm::destinazione() }}" class="rr-btn">Annulla</a>
     </div>
 </form>
 

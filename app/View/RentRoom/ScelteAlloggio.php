@@ -168,10 +168,12 @@ class ScelteAlloggio
      *   Non blocca: il proprietario dovrà chiuderlo all'approvazione. Per riservatezza l'avviso non elenca
      *   gli annunci, quindi non dice di chi sono.
      *
-     * Il risultato contiene tre insiemi:
+     * Il risultato contiene quattro insiemi:
      * - alloggi: le voci raggruppate (Stanza intera, Posto letto), ognuna con valore, etichetta, blocco e avviso;
-     * - bloccate: per ogni voce bloccata, il titolo e il conflitto (i motivi da mostrare sotto il menu);
-     * - avvertite: lo stesso per le voci con avviso.
+     * - bloccate: i motivi dei blocchi, raggruppati per causa (vedi raggruppaPerCausa());
+     * - avvertite: lo stesso per gli avvisi;
+     * - bloccoTotale: se TUTTE le voci sono bloccate, il form non serve: è il motivo (un solo messaggio e gli
+     *   annunci da chiudere) da mostrare al suo posto; altrimenti null.
      *
      * @param  int  $autoreId  lo studente che pubblica
      * @param  TipoAnnuncio  $tipo  coinquilino o subentro
@@ -224,10 +226,92 @@ class ScelteAlloggio
             ->map(fn (array $voce) => ['titolo' => $voce['titolo'], 'conflitto' => $voce[$chiave]])
             ->values();
 
+        $bloccate = $this->raggruppaPerCausa($comeMotivo('blocco'), $voci->count());
+
         return [
             'alloggi' => $voci->groupBy('gruppo'),
             'bloccate' => $comeMotivo('blocco'),
             'avvertite' => $comeMotivo('avviso'),
+            // Se ogni voce è bloccata non c'è nulla da scegliere: al posto del form si mostra il motivo.
+            'bloccoTotale' => $voci->isNotEmpty() && $voci->every(fn (array $voce) => $voce['blocco'] !== null)
+                ? $this->riassumiBlocchi($bloccate)
+                : null,
+        ];
+    }
+
+    // ------------------------------------------------------------------
+    // Raggruppamento dei motivi
+    // ------------------------------------------------------------------
+
+    /**
+     * Raggruppa i motivi per causa: più voci bloccate (o avvertite) dallo stesso fatto, cioè con lo stesso
+     * messaggio, diventano un solo motivo che le elenca. Senza, lo stesso testo comparirebbe una volta per ogni
+     * stanza. Gli annunci in conflitto dei gruppi si uniscono, senza ripetizioni.
+     *
+     * @param  Collection<int, array{titolo: string, conflitto: array}>  $motivi  un motivo per ogni voce
+     * @param  int  $vociTotali  quante voci ha il menu: se un gruppo le copre tutte, "tutte" è vero e la vista
+     *                           può mostrare il messaggio una volta sola, senza elencare i titoli
+     * @return Collection<int, array{titoli: list<string>, tutte: bool, conflitto: array{messaggio: string, annunci: list<array<string, mixed>>}}>
+     */
+    private function raggruppaPerCausa(Collection $motivi, int $vociTotali): Collection
+    {
+        return $motivi
+            ->groupBy(fn (array $motivo) => $motivo['conflitto']['messaggio'])
+            ->map(fn (Collection $gruppo) => [
+                'titoli' => $gruppo->pluck('titolo')->all(),
+                'tutte' => $gruppo->count() === $vociTotali,
+                'conflitto' => [
+                    'messaggio' => $gruppo->first()['conflitto']['messaggio'],
+                    'annunci' => $gruppo->flatMap(fn (array $motivo) => $motivo['conflitto']['annunci'])
+                        ->unique('id')
+                        ->values()
+                        ->all(),
+                ],
+            ])
+            ->values();
+    }
+
+    /**
+     * Il motivo unico da mostrare quando ogni voce è bloccata: se la causa è una sola è il suo messaggio; con più
+     * cause un messaggio generico. In entrambi i casi, gli annunci da chiudere sono quelli di tutte le cause.
+     *
+     * @param  Collection<int, array{titoli: list<string>, tutte: bool, conflitto: array}>  $cause  da raggruppaPerCausa()
+     * @return array{messaggio: string, annunci: list<array<string, mixed>>}
+     */
+    private function riassumiBlocchi(Collection $cause): array
+    {
+        if ($cause->count() === 1) {
+            return $cause->first()['conflitto'];
+        }
+
+        return [
+            'messaggio' => trans('rentroom.scelte.nessuna_scelta_possibile', [], 'it'),
+            'annunci' => $cause->flatMap(fn (array $causa) => $causa['conflitto']['annunci'])->unique('id')->values()->all(),
+        ];
+    }
+
+    /**
+     * Per il form del proprietario: se nessun appartamento permette più di offrire qualcosa, il motivo da
+     * mostrare al posto del form (un messaggio e gli annunci che occupano gli alloggi); altrimenti null.
+     *
+     * @param  array<int, array<string, mixed>>  $opzioni  il risultato di perProprietario() per ogni appartamento
+     * @return array{messaggio: string, annunci: list<array<string, mixed>>}|null
+     */
+    public function bloccoProprietario(array $opzioni): ?array
+    {
+        if ($opzioni === [] || in_array(true, array_column($opzioni, 'disponibile'), true)) {
+            return null;
+        }
+
+        $annunci = collect($opzioni)
+            ->flatMap(fn (array $appartamento) => collect($appartamento['tipologie'])->filter()->pluck('annunci')->flatten(1))
+            ->unique('id')
+            ->values()
+            ->all();
+
+        return [
+            'messaggio' => trans('rentroom.scelte.nessuna_offerta_possibile', [], 'it'),
+            'annunci' => $annunci,
         ];
     }
 

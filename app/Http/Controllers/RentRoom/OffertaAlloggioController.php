@@ -66,7 +66,9 @@ class OffertaAlloggioController extends Controller implements HasMiddleware
             ->mapWithKeys(fn (Appartamento $appartamento) => [$appartamento->id => $scelte->perProprietario($appartamento)])
             ->all();
 
-        return view('rentroom.annunci.offerta', compact('appartamenti', 'opzioni'));
+        $blocco = $scelte->bloccoProprietario($opzioni);
+
+        return view('rentroom.annunci.offerta', compact('appartamenti', 'opzioni', 'blocco'));
     }
 
     /**

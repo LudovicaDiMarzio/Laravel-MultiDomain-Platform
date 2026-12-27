@@ -1,6 +1,7 @@
 {{-- Elenco dei motivi per cui delle scelte di un form sono disabilitate (blocchi) o richiedono
      attenzione (avvisi). Si compone sul server, senza JavaScript: il form degli studenti riguarda un solo
-     appartamento, quindi i motivi sono noti già al caricamento della pagina. --}}
+     appartamento, quindi i motivi sono noti già al caricamento della pagina.
+     I motivi arrivano già raggruppati per causa (ScelteAlloggio): una riga per causa, con le voci che riguarda. --}}
 @props([
     'motivi',           // [['titolo' => string, 'conflitto' => ['messaggio' => string, 'annunci' => [['id' => int, 'titolo' => string], ...]]], ...]
     'avviso' => false,  // true: avvisi non bloccanti (annunci di altri: nessun link e nessun nome, per riservatezza)
@@ -10,7 +11,9 @@
     <ul @class(['rr-motivi', 'rr-motivi--avviso' => $avviso])>
         @foreach ($motivi as $motivo)
             <li>
-                <strong>{{ $motivo['titolo'] }}:</strong> {{ $motivo['conflitto']['messaggio'] }}
+                {{-- Se la causa vale per tutte le voci del menu non si elencano: basta dirlo una volta --}}
+                <strong>{{ $motivo['tutte'] ? trans('rentroom.scelte.in_tutte_le_scelte', [], 'it') : implode(', ', $motivo['titoli']) }}:</strong>
+                {{ $motivo['conflitto']['messaggio'] }}
 
                 @if ($avviso)
                     Il proprietario dovrà chiudere l'annuncio in conflitto prima di poter approvare il tuo.

@@ -13,6 +13,7 @@ use App\Http\Controllers\RentRoom\AppartamentoController;
 use App\Http\Controllers\RentRoom\ApprovazioneAnnunciController;
 use App\Http\Controllers\RentRoom\MieiAnnunciController;
 use App\Http\Controllers\RentRoom\OffertaAlloggioController;
+use App\Http\Middleware\RicordaProvenienzaForm;
 use Illuminate\Support\Facades\Route;
 
 // Tutte le rotte del modulo RentRoom
@@ -76,7 +77,10 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
 
         // Annunci (proprietario): offerta del proprietario e gestione dei propri annunci.
         // Nota: il nome rentroom.annunci.index resta libero per il catalogo pubblico.
-        Route::get('annunci/nuovo/offerta', [OffertaAlloggioController::class, 'create'])->name('annunci.offerta.create');
+        // I form di pubblicazione (GET) ricordano da dove si arriva, per il pulsante "Annulla".
+        Route::get('annunci/nuovo/offerta', [OffertaAlloggioController::class, 'create'])
+            ->middleware(RicordaProvenienzaForm::class)
+            ->name('annunci.offerta.create');
         Route::post('annunci/nuovo/offerta', [OffertaAlloggioController::class, 'store'])->name('annunci.offerta.store');
         Route::get('i-miei-annunci', [MieiAnnunciController::class, 'index'])->name('annunci.miei');
         Route::post('annunci/{annuncio}/chiudi', [MieiAnnunciController::class, 'chiudi'])->name('annunci.chiudi');
@@ -89,7 +93,7 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
         // richieste tornano disponibili.
         Route::get('annunci/nuovo/{tipo}', [AnnuncioStudenteController::class, 'create'])
             ->where('tipo', 'cercasi|coinquilino|subentro')
-            ->middleware('throttle:20,1') // 20 = numero massimo di richieste consentite, 1 = intervallo di tempo in minuti.
+            ->middleware('throttle:20,1', RicordaProvenienzaForm::class) // 20 = numero massimo di richieste consentite, 1 = intervallo di tempo in minuti.
             ->name('annunci.studente.create');
         Route::post('annunci/nuovo/{tipo}', [AnnuncioStudenteController::class, 'store'])
             ->where('tipo', 'cercasi|coinquilino|subentro')

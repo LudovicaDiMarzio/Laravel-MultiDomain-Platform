@@ -68,7 +68,7 @@
                                             <form method="POST" action="{{ route('rentroom.annunci.chiudi', $inConflitto) }}"
                                                 data-conferma-titolo="Chiudere questo annuncio?" 
                                                 data-conferma="L'annuncio non sarà più visibile."
-                                                data-conferma-etichetta="Chiudi annuncio" data-conferma-pericolo
+                                                data-conferma-etichetta="Chiudi annuncio" data-conferma-pericolo>
                                                 @csrf
                                                 <button type="submit" class="rr-btn rr-btn--small rr-btn--danger">Chiudi</button>
                                             </form>

@@ -5,7 +5,7 @@
  * - "Cosa offri": disabilita le tipologie non possibili per l'appartamento scelto;
  * - "Stanza": compare solo per stanza e posto letto, con le sole stanze dell'appartamento scelto,
  *   disabilitando quelle non disponibili per la tipologia scelta.
- * I dati arrivano dal server nel tag <script data-disponibilita> (DisponibilitaAlloggio::opzioni()).
+ * I dati arrivano dal server nel tag <script data-disponibilita> (ScelteAlloggio::perProprietario()).
  * Il server ripete comunque tutti i controlli: lo script serve solo a rendere il form più comodo.
  */
 

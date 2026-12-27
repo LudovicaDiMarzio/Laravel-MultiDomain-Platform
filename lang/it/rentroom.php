@@ -3,7 +3,11 @@
 /**
  * Testi del modulo RentRoom. La sezione "violazioni" contiene un testo per ogni caso di
  * App\Services\RentRoom\CodiceViolazione (la chiave è il valore dell'enum). Ogni testo descrive il
- * fatto, senza dire cosa fare: l'invito lo aggiunge chi mostra il messaggio.
+ * fatto, senza dire cosa fare: l'invito lo aggiunge chi mostra il messaggio (ma le regole I, che non
+ * riguardano altri annunci in conflitto, lo hanno già nel testo).
+ *
+ * Per i testi con un numero evita le concordanze sbagliate ("1 annunci"): o si scrivono senza numeri
+ * accordati, o si usano due forme separate da "|", scelte dal parametro "count".
  */
 return [
 
@@ -52,6 +56,9 @@ return [
     'scelte' => [
         'tutte_le_stanze_occupate' => 'Tutte le stanze hanno già un annuncio attivo.',
         'nessun_posto_letto' => 'In nessuna stanza si può offrire un posto letto.',
+        'nessuna_scelta_possibile' => 'Per questo appartamento non puoi pubblicare nessun altro annuncio: gli annunci che hai già aperti occupano ogni scelta.',
+        'nessuna_offerta_possibile' => 'Non puoi pubblicare altre offerte: gli annunci attivi occupano già ogni possibilità dei tuoi appartamenti.',
+        'in_tutte_le_scelte' => 'In tutte le scelte',
     ],
 
     /**
