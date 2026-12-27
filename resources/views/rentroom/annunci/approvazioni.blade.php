@@ -91,9 +91,8 @@
                     <form method="POST" action="{{ route('rentroom.annunci.rifiuta', $annuncio) }}"
                         data-conferma-titolo="Rifiutare la richiesta?" 
                         data-conferma="Lo studente vedrà l'annuncio come rifiutato."
-                        data-conferma-etichetta="Rifiuta" data-conferma-pericolo
+                        data-conferma-etichetta="Rifiuta" data-conferma-pericolo>
                         @csrf
-                        {{-- TODO: DEVO ELIMINARE IL BUTTON QUI SOTTO? FORSE DEVO METTERLO FUORI DAL FORM --}}
                         <button type="submit" class="rr-btn rr-btn--small rr-btn--danger">Rifiuta</button>
                     </form>
                 </div>

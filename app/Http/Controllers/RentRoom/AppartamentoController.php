@@ -58,7 +58,15 @@ class AppartamentoController extends Controller implements HasMiddleware
             ->latest()
             ->get();
 
-        return view('rentroom.appartamenti.index', compact('appartamenti'));
+        // Annunci aperti per appartamento (id => numero), in una sola query: la vista disabilita
+        // "Elimina" per quelli che ne hanno (regola I1) e dice quanti sono.
+        $apertiPerAppartamento = Annuncio::aperti()
+            ->whereIn('appartamento_id', $appartamenti->modelKeys())
+            ->selectRaw('appartamento_id', 'count(*) as totale')
+            ->groupBy('appartamento_id')
+            ->pluck('totale', 'appartamento_id');
+
+        return view('rentroom.appartamenti.index', compact('appartamenti', 'apertiPerAppartamento'));
     }
 
     /**

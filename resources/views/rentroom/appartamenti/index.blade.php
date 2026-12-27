@@ -45,16 +45,30 @@
 
                     <a href="{{ route('rentroom.appartamenti.edit', $appartamento) }}" class="rr-btn rr-btn--small">Modifica</a>
 
-                    {{-- L'eliminazione è una DELETE: serve un form con token CSRF e il metodo simulato --}}
+                    @php
+                        $aperti = $apertiPerAppartamento[$appartamento->id] ?? 0;
+                    @endphp
+
+                    {{-- L'eliminazione è una DELETE: serve un form con token CSRF e il metodo simulato.
+                        Con annunci aperti il pulsante è disattivato (regola I1): il server la verifica comunque. --}}
                     <form method="POST" action="{{ route('rentroom.appartamenti.destroy', $appartamento) }}"
-                        data-conferma-titolo="Eliminare questo appartamento?" 
+                        data-conferma-titolo="Eliminare questo appartamento?"
                         data-conferma="Verranno eliminate anche le sue stanze e lo storico dei suoi annunci. L'operazione non può essere annullata."
-                        data-conferma-etichetta="Elimina" data-conferma-pericolo
+                        data-conferma-etichetta="Elimina" data-conferma-pericolo>
                         @csrf
                         @method('DELETE')
-                        {{-- Devo eliminare il button? --}}
-                        <button type="submit" class="rr-btn rr-btn--small rr-btn--danger">Elimina</button>
+                        <button type="submit" class="rr-btn rr-btn--small rr-btn--danger"
+                                @if ($aperti > 0) disabled aria-describedby="elimina_nota_{{ $appartamento->id }}" @endif>
+                            Elimina
+                        </button>
                     </form>
+
+                    @if ($aperti > 0)
+                        <small id="elimina_nota_{{ $appartamento->id }}" class="rr-row__meta">
+                            Ha {{ $aperti }} {{ $aperti === 1 ? 'annuncio aperto' : 'annunci aperti' }}: chiudili per poterlo eliminare.
+                        </small>
+                    @endif
+
                 </div>
             </article>
         @endforeach
