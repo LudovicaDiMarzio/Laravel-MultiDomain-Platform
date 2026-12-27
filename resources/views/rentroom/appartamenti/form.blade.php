@@ -1,6 +1,10 @@
 @extends('rentroom.layouts.layout')
 
 @php
+    // Vincoli dovuti agli annunci aperti, per id della stanza (li passa il controller in modifica; in
+    // creazione non ci sono): per ogni stanza con annunci aperti, quanti sono e il minimo di posti letto.
+    $vincoli ??= [];
+
     // Se il form torna indietro per un errore di validazione, ripristina le stanze da old();
     // altrimenti carica quelle già salvate nel DB (in modifica) o una stanza predefinita (in creazione).
     $stanzeForm = old('stanze', $appartamento->stanze->map(fn ($stanza) => [
@@ -24,7 +28,7 @@
 @endsection
 
 @section('content')
-{{-- TODO: Vedi modifica sotto (nome classe header) --}}
+
 <div class="rr-page-header rr-page-header--form">
     <h1>{{ $appartamento->exists ? 'Modifica appartamento' : 'Nuovo appartamento' }}</h1>
 </div>
@@ -109,6 +113,12 @@
 
     <div class="rr-stanze-list" data-stanze-lista data-prossimo-indice="{{ count($stanzeForm) }}">
         @foreach ($stanzeForm as $indice => $stanza )
+            @php
+                // Una stanza con annunci aperti non si può rimuovere e ha un minimo di posti letto (regole I2 e I3).
+                $vincolo = $vincoli[(int) ($stanza['id'] ?? 0)] ?? null;
+                $minimoPosti = $vincolo['minimo_posti'] ?? 1;
+            @endphp
+
             <div class="rr-stanza-row" data-stanza-riga>
                 <input type="hidden" name="stanze[{{ $indice }}][id]" value="{{ $stanza['id'] ?? '' }}">
 
@@ -128,7 +138,10 @@
                     <input id="stanza_posti_{{ $indice }}" type="number"
                            name="stanze[{{ $indice }}][posti_letto]"
                            value="{{ $stanza['posti_letto'] ?? 1 }}"
-                           min="1" max="10" required>
+                           min="{{ $minimoPosti }}" max="10" required>
+                    @if ($minimoPosti > 1)
+                        <small class="rr-field__hint">Minimo {{ $minimoPosti }}: la stanza ha annunci aperti per posto letto.</small>
+                    @endif
                     @error("stanze.{$indice}.posti_letto")
                         <small class="rr-field__error">{{ $message }}</small>
                     @enderror
@@ -145,11 +158,22 @@
                     @enderror
                 </div>
 
-                <button type="button" class="rr-btn rr-btn--small rr-btn--danger" data-rimuovi-stanza>
-                    Rimuovi
-                </button>
+                {{-- "Rimuovi" resta visibile ma disattivato quando non si può usare, con il motivo accanto.
+                     data-bloccata dice a appartamento.js di non riattivarlo mai; con una sola stanza lo
+                     disattiva lo script, perché dipende dalle righe presenti nella pagina. --}}
+                <div class="rr-stanza-row__azione">
+                    <button type="button" class="rr-btn rr-btn--small rr-btn--danger" data-rimuovi-stanza
+                            @if ($vincolo) disabled data-bloccata aria-describedby="stanza_nota_{{ $indice }}" @endif>
+                        Rimuovi
+                    </button>
+                    @if ($vincolo)
+                        <small id="stanza_nota_{{ $indice }}" class="rr-stanza-row__nota">
+                            Ha {{ $vincolo['annunci'] }} {{ $vincolo['annunci'] === 1 ? 'annuncio aperto' : 'annunci aperti' }}:
+                            chiudili per poterla rimuovere.
+                        </small>
+                    @endif
+                </div>
             </div>
-            
         @endforeach
     </div>
 
@@ -181,9 +205,11 @@
                        min="4" max="500">
             </div>
 
-            <button type="button" class="rr-btn rr-btn--small rr-btn--danger" data-rimuovi-stanza>
-                Rimuovi
-            </button>
+            <div class="rr-stanza-row__azione">
+                <button type="button" class="rr-btn rr-btn--small rr-btn--danger" data-rimuovi-stanza>
+                    Rimuovi
+                </button>
+            </div>
         </div>
     </template>
 

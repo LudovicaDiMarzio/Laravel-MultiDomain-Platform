@@ -9,13 +9,32 @@
 @use('App\Models\RentRoom\Enums\TipoAnnuncio')
 
 @php
-    // "Scaduto" non è uno stato: è un annuncio attivo con la data di scadenza passata.
-    $scaduto = $annuncio->stato === StatoAnnuncio::Attivo && $annuncio->isScaduto();
     $archiviato = ! in_array($annuncio->stato, [StatoAnnuncio::Attivo, StatoAnnuncio::InApprovazione], true);
+    $inApprovazione = $annuncio->stato === StatoAnnuncio::InApprovazione;
+
+    // "Scaduto" non è uno stato: è un annuncio ancora in corso (attivo o in approvazione) con la data di 
+    // scadenza passata. Per un annuncio in approvazione la scadenza è il termine entro cui il proprietario
+    // deve rispondere: la durata della pubblicazione parte solo quando lui approva.
+    $scaduto = ! $archiviato && $annuncio->isScaduto();
     $classeStato = $scaduto ? 'scaduto' : str_replace('_', '-', $annuncio->stato->value);
 
-    // Il rinnovo ha senso quando l'annuncio è scaduto o sta per scadere (entro 7 giorni): prima sarebbe confuso.
+    $etichettaStato = match (true) {
+        $scaduto && $inApprovazione => 'Richiesta scaduta',
+        $scaduto => 'Scaduto',
+        default => $annuncio->stato->etichetta(),
+    };
+
+    $etichettaScadenza = match (true) {
+        $inApprovazione && $scaduto => 'Richiesta scaduta il',
+        $inApprovazione => 'In attesa del proprietario · la richiesta scade il',
+        $scaduto => 'Scaduto il',
+        default => 'Scade il',
+    };
+
+    // Il rinnovo di un annuncio ha senso quando l'annuncio è scaduto o sta per scadere (entro 7 giorni): prima avrebbe poco senso.
+    // Una richiesta scaduta si può reinviare subito: altrimenti resterebbe lì senza che nessuno possa approvarla.
     $inScadenza = $annuncio->stato === StatoAnnuncio::Attivo && $annuncio->scade_il->lte(today()->addDays(7));
+    $reinvia = $inApprovazione && $scaduto;
     $nuovaScadenza = today()->addDays(Annuncio::DURATA_GIORNI);
 
     // L'indirizzo preciso lo vede solo chi offre l'alloggio; gli studenti vedono città e zona.
@@ -27,16 +46,16 @@
     ])->filter()->implode(' - ');
 @endphp
 
-<article id="annuncio-{{ $annuncio->id }}" @class([
+<article @class([
     'rr-row',
     'rr-row--archiviata' => $archiviato,
-    'rr-row--evidenziata' => (int) (session('evidenzia') ?? request('evidenzia')) === $annuncio->id,
+    'rr-row--evidenziata' => (int) session('evidenzia') === $annuncio->id,
 ])>
     <div class="rr-row__main">
         <div class="rr-row__heading">
             <h2 class="rr-row__title">{{ $annuncio->titolo }}</h2>
             <span class="rr-status rr-status--{{ $classeStato }}">
-                {{ $scaduto ? 'Scaduto' : $annuncio->stato->etichetta() }}
+                {{ $etichettaStato }}
             </span>
         </div>
 
@@ -53,14 +72,26 @@
                 @endif
                 ·
             @endif
-            {{ $scaduto ? 'Scaduto il' : 'Scade il' }} {{ $annuncio->scade_il->format('d/m/Y') }}
+            {{ $etichettaScadenza }} {{ $annuncio->scade_il->format('d/m/Y') }}
             @if ($inScadenza && ! $scaduto) · in scadenza @endif
         </p>
     </div>
 
     <div class="rr-row__actions">
         @can('rinnova', $annuncio)
-            @if ($inScadenza)
+            @if ($reinvia)
+                {{-- Richiesta scaduta: la reinvia al proprietario per altri giorni. La conferma è il riquadro di conferma.js --}}
+                <form method="POST" action="{{ route('rentroom.annunci.rinnova', $annuncio) }}"
+                      data-conferma-titolo="Reinviare la richiesta?"
+                      data-conferma="La richiesta tornerà al proprietario dell'appartamento e resterà valida fino al {{ $nuovaScadenza->format('d/m/Y') }}."
+                      data-conferma-etichetta="Reinvia">
+                    @csrf
+                    <button type="submit" class="rr-btn rr-btn--small rr-btn--primary"
+                            title="Rimanda la richiesta al proprietario">
+                        Reinvia
+                    </button>
+                </form>
+            @elseif ($inScadenza)
                 {{-- Il rinnovo è una POST: serve un form con token CSRF. La conferma è il riquadro di conferma.js --}}
                 <form method="POST" action="{{ route('rentroom.annunci.rinnova', $annuncio) }}"
                       data-conferma-titolo="Rinnovare l'annuncio?"

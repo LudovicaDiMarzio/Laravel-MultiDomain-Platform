@@ -73,4 +73,26 @@ enum CodiceViolazione: string
             default => $this,
         };
     }
+
+    /**
+     * Il campo del form di pubblicazione a cui si riferisce la regola, per mostrare l'errore sotto
+     * quel campo. Restituisce null per le regole che riguardano altri annunci (D e A) o lo stato
+     * dell'annuncio (P): non c'è un campo da correggere e il testo va nel banner in alto.
+     * Le regole I non passano da qui: riguardano il form dell'appartamento, non quello degli annunci.
+     *
+     * @return string|null
+     */
+    public function campo(): ?string
+    {
+        return match ($this) {
+            self::TipologiaNonAmmessa => 'tipologia',
+            self::StanzaMancante,
+            self::StanzaNonDellAppartamento,
+            self::PostoLettoInStanzaSingola => 'stanza_id',
+            self::AppartamentoNonDelProprietario => 'appartamento_id',
+            self::CoinquiliniNessunPostoLibero,
+            self::CoinquiliniOltreCapienza => 'coinquilini_presenti',
+            default => null,
+        };
+    }
 }

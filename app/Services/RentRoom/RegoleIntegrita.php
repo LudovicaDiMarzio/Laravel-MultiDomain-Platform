@@ -6,7 +6,6 @@ use App\Models\RentRoom\Annuncio;
 use App\Models\RentRoom\Appartamento;
 use App\Models\RentRoom\Enums\TipologiaAlloggio;
 use Illuminate\Support\Collection;
-use App\Services\RentRoom\Violazione;
 
 /**
  * Regole I: una modifica alla struttura di un appartamento non può invalidare gli annunci già aperti
@@ -79,17 +78,57 @@ class RegoleIntegrita
                 continue;
             }
 
-            $minimo = max($postiLetto->count(), 2); // il 2 viene dalla regola C3: un posto si offre solo in una stanza con almeno 2 posti.
+            $minimo = $this->minimoPostiLetto($suStanza);
 
             if ((int) $inviate[$stanza->id]['posti_letto'] < $minimo) {
                 return new Violazione(CodiceViolazione::PostiLettoSottoAnnunci, $postiLetto, [
                     'stanza' => $stanza->nome,
-                    'annunci' => $postiLetto->count(),
+                    'count' => $postiLetto->count(), // scegli singolare o plurale del testo
                     'minimo' => $minimo,
                 ]);
             }
         }
 
         return null;
+    }
+
+    /**
+     * I vincoli che gli annunci aperti pongono alle stanze, per il form di modifica dell'appartamento.
+     * Per ogni stanza con almeno un annuncio aperto dice quanti sono e quanti posti letto deve avere almeno.
+     * Una stanza che non compare nel risultato non ha vincoli: si può rimuovere e ridurre a piacere.
+     * 
+     * Il form la usa per disattivare "Rimuovi" (I2) e fissare il minimo dei posti letto (I3). Sono le stesse
+     * regole che perModifica() applica al salvataggio, con lo stesso calcolo, quindi non possono contraddirsi.
+     * 
+     * @param Appartamento $appartamento
+     * @param Collection<int, Annuncio> $aperti gli annunci aperti dell'appartamento
+     * @return array<int, array{annunci: int, minimo_posti: int}> indicizzato per id della stanza
+     */
+    public function vincoliDelleStanze(Appartamento $appartamento, Collection $aperti): array
+    {
+        return $aperti
+            ->where('appartamento_id', $appartamento->id)
+            ->whereNotNull('stanza_id')
+            ->groupBy('stanza_id')
+            ->map(fn (Collection $suStanza) => [
+                'annunci' => $suStanza->count(),
+                'minimo_posti' => $this->minimoPostiLetto($suStanza),
+            ])
+            ->all();
+    }
+
+    /**
+     * Il minimo di posti letto si una stanza (I3), dati i suoi annunci aperti: 1 se non ce ne sono per posto
+     * letto; altrimenti tanti quanti sono, e comunque almeno 2, perché un posto esiste solo in una
+     * stanza condivisa.
+     * 
+     * @param Collection<int, Annuncio> $suStanza gli annunci aperti di una sola stanza
+     * @return int
+     */
+    private function minimoPostiLetto(Collection $suStanza): int
+    {
+        $numero = $suStanza->where('tipologia', TipologiaAlloggio::PostoLetto)->count();
+
+        return $numero === 0 ? 1 : max($numero, 2);
     }
 }

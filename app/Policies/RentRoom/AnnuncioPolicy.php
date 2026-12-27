@@ -67,9 +67,10 @@ class AnnuncioPolicy
     }
 
     /**
-     * Si può rinnovare solo un proprio annuncio attivo, anche se è già scaduto
-     * ('scaduto' non è uno stato: l'annuncio resta 'attivo' con la data di scadenza passata).
-     * Uno chiuso o rifiutato non si rinnova; uno in approvazione non è ancora pubblicato.
+     * Si può rinnovare solo un proprio annuncio:
+     * - attivo, anche se è già scaduto ('scaduto' non è uno stato: l'annuncio resta 'attivo' con la data passata);
+     * - in approvazione ma scaduto: il proprietario non ha risposto in tempo ed il rinnovo lo reinvia.
+     * Uno chiuso o rifiutato non si rinnova; uno in approvazione non ancora scaduto aspetta il proprietario.
      * 
      * @param Utente $utente
      * @param Annuncio $annuncio
@@ -78,7 +79,8 @@ class AnnuncioPolicy
     public function rinnova(Utente $utente, Annuncio $annuncio): bool
     {
         return $this->isAutore($utente, $annuncio)
-            && $annuncio->stato === StatoAnnuncio::Attivo;
+            && ($annuncio->stato === StatoAnnuncio::Attivo
+                || ($annuncio->stato === StatoAnnuncio::InApprovazione && $annuncio->isScaduto()));
     }
 
     /**

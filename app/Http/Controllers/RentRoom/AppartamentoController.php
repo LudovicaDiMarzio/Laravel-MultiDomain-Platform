@@ -8,6 +8,7 @@ use App\Models\RentRoom\Annuncio;
 use App\Models\RentRoom\Appartamento;
 use App\Services\RentRoom\RegolaViolata;
 use App\Services\RentRoom\RegoleIntegrita;
+use App\Services\RentRoom\CodiceViolazione;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -111,13 +112,17 @@ class AppartamentoController extends Controller implements HasMiddleware
      * Nota: {appartamento} nell'indirizzo viene trasformato da Laravel nel Model (route model binding).
      * 
      * @param Appartamento $appartamento
+     * @param RegoleIntegrita $integrita
      * @return View
      */
-    public function edit(Appartamento $appartamento): View
+    public function edit(Appartamento $appartamento, RegoleIntegrita $integrita): View
     {
         $appartamento->load('stanze');
 
-        return view('rentroom.appartamenti.form', compact('appartamento'));
+        // Stanze con annunci aperti: il form disattiva "Rimuovi" e fissa il minimo dei posti letto.
+        $vincoli = $integrita->vincoliDelleStanze($appartamento, $this->apertiDi($appartamento));
+
+        return view('rentroom.appartamenti.form', compact('appartamento', 'vincoli'));
     }
 
     /**
@@ -148,7 +153,13 @@ class AppartamentoController extends Controller implements HasMiddleware
                 $this->sincronizzaStanze($bloccato, $dati['stanze']);
             });
         } catch (RegolaViolata $e) {
-            return back()->withInput()->withErrors(['stanze' => $e->violazione->messaggioConInvito()]);
+            // Se la modifica toglieva una stanza con annunci aperti, il form torna con le stanze salvate:
+            // altrimenti quella stanza non comparirebbe più e non ci sarebbe modo di recuperarla.
+            $input = $e->violazione->codice === CodiceViolazione::StanzaConAnnunciAperti
+                ? $request->except('stanze')
+                : $request->all();
+
+            return back()->withInput()->withErrors(['stanze' => $e->violazione->messaggio()]);
         }
 
         return redirect()
@@ -221,7 +232,7 @@ class AppartamentoController extends Controller implements HasMiddleware
                 $bloccato->delete();
             });
         } catch (RegolaViolata $e) {
-            return back()->with('errore', $e->violazione->messaggioConInvito());
+            return back()->with('errore', $e->violazione->messaggio());
         }
 
         return redirect()
@@ -250,6 +261,6 @@ class AppartamentoController extends Controller implements HasMiddleware
      */
     private function apertiDi(Appartamento $appartamento)
     {
-        return Appartamento::aperti()->diAppartamento($appartamento)->get();
+        return Annuncio::aperti()->diAppartamento($appartamento)->get();
     }
 }

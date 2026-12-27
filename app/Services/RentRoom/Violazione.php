@@ -40,13 +40,22 @@ final class Violazione // final perché non è pensata per essere ereditata e es
      * Il testo della violazione, dal file lang/it/rentroom.php. Descrive solo il fatto: l'invito a
      * fare qualcosa (es. "chiudi l'altro annuncio") lo aggiunge chi lo mostra, in base al contesto.
      *
+     * I testi che contengono un numero possono avere due forme (singolare e plurale, vedi la sintassi di 
+     * trans_choice() nella documentazione di Laravel): la scelta si fa con il parametro "count". Se manca,
+     * o, se il testo ha una sola forma, il risultato è identico a trans().
+     *  
      * Si indica la lingua perché il modulo è in italiano mentre l'applicazione è configurata in inglese.
      *
      * @return string
      */
     public function messaggio(): string
     {
-        return trans('rentroom.violazioni.' . $this->codice->value, $this->parametri, 'it');
+        return trans_choice(
+            'rentroom.violazioni.' . $this->codice->value, 
+            (int) ($this->parametri['count'] ?? 1),
+            $this->parametri, 
+            'it'
+        );
     }
 
     /**
@@ -61,6 +70,21 @@ final class Violazione // final perché non è pensata per essere ereditata e es
             return $this->messaggio();
         }
 
-        return $this->messaggio() - ' ' . trans('rentroom.inviti.chiudi_annunci', [], 'it');
+        return $this->messaggio() . ' ' . trans('rentroom.inviti.chiudi_annunci', [], 'it');
+    }
+
+    /**
+     * La violazione nel formato degli errori di validazione di Laravel: [campo => testo].
+     * Il campo è quello del form a cui la regola si riferisce (così il testo compare sotto quel campo,
+     * come gli altri errori); se la regola riguarda altri annunci e non un campo, la chiave è "annuncio"
+     * e il testo compare nel banner in alto, con l'invito a chiudere gli annunci in conflitto.
+     *
+     * Uso: back()->withInput()->withErrors($e->violazione->errori())
+     *
+     * @return array<string, string>
+     */
+    public function errori(): array
+    {
+        return [$this->codice->campo() ?? 'annuncio' => $this->messaggioConInvito()];
     }
 }

@@ -19,7 +19,8 @@ return [
         // A: limiti dell'autore
         'cercasi_gia_aperto' => 'Hai già un annuncio Cercasi aperto.',
         'subentro_gia_aperto' => 'Hai già un annuncio di subentro aperto.',
-        'tipi_incompatibili' => 'Non puoi avere insieme un annuncio «:tipo» e uno «:altro».',
+        // :altro è l'elenco dei tipi incompatibili già presenti, con le «» (es. «Cerco alloggio» e «Subentro»).
+        'tipi_incompatibili' => 'Un annuncio «:tipo» non può coesistere con annunci :altro.',
         'altro_appartamento' => 'Hai già un annuncio aperto per un altro appartamento: si vive in un solo alloggio.',
         'autore_stanza_occupata' => 'Hai già un annuncio aperto per questa stanza.',
         'autore_stanza_gia_intera' => 'Stai già offrendo questa stanza per intero.',
@@ -31,16 +32,17 @@ return [
         'stanza_non_dell_appartamento' => "La stanza scelta non appartiene all'appartamento.",
         'posto_letto_in_stanza_singola' => 'Un posto letto si offre in una stanza con almeno 2 posti letto: «:stanza» va offerta come stanza intera.',
         'appartamento_non_del_proprietario' => 'L\'appartamento scelto non è tuo.',
-        'coinquilini_nessun_posto_libero' => "L'appartamento ha :totali posti letto in tutto: con :presenti persone già presenti non c'è nessun posto libero da offrire.",
-        'coinquilini_oltre_capienza' => "Non possono esserci più di :totali persone: sono i posti letto dell'appartamento.",
+        'coinquilini_nessun_posto_libero' => "Non c'è nessun posto libero da offrire. Posti letto dell'appartamento: :totali; persone già presenti: :presenti.",
+        'coinquilini_oltre_capienza' => "Le persone presenti non possono essere più dei posti letto dell'appartamento (:totali).",
 
         // P: ciclo di vita
         'stato_cambiato' => "L'annuncio è cambiato nel frattempo: ricarica la pagina e riprova.",
 
         // I: integrità dell'appartamento
-        'appartamento_con_annunci_aperti' => "L'appartamento ha annunci attivi o in approvazione: non si può eliminare.",
-        'stanza_con_annunci_aperti' => 'La stanza «:stanza» ha annunci attivi o in approvazione: non si può rimuovere.',
-        'posti_letto_sotto_annunci' => 'La stanza «:stanza» ha :annunci annunci per posto letto aperti: non puoi scendere sotto :minimo posti letto.',
+        'appartamento_con_annunci_aperti' => "L'appartamento ha annunci attivi o in approvazione: non si può eliminare. Chiudili prima.",
+        'stanza_con_annunci_aperti' => 'La stanza «:stanza» ha annunci attivi o in approvazione: non si può rimuovere. Chiudili prima.',
+        // Due forme (singolare|plurale), scelte da :count (vedi Violazione::messaggio()).
+        'posti_letto_sotto_annunci' => '{1} La stanza «:stanza» ha :count annuncio per posto letto aperto: non puoi scendere sotto :minimo posti letto.|[2,*] La stanza «:stanza» ha :count annunci per posto letto aperti: non puoi scendere sotto :minimo posti letto.',
     ],
 
     /**

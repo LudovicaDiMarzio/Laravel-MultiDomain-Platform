@@ -70,7 +70,7 @@ class PubblicazioneAnnunci
 
             // C4: l'offerta riguarda un appartamento del proprietario che la pubblica. La Request lo controlla già
             // per mostrare l'errore sul campo; qui è la rete di sicurezza, a costo zero (l'appartamento è già caricato).
-            if ($tipo !== TipoAnnuncio::OffertaAlloggio
+            if ($tipo === TipoAnnuncio::OffertaAlloggio
                 && ($appartamento === null || (int) $appartamento->proprietario_id !== (int) $autore->getKey())) {
                 throw new RegolaViolata(new Violazione(CodiceViolazione::AppartamentoNonDelProprietario));
             }
@@ -136,24 +136,30 @@ class PubblicazioneAnnunci
     }
 
     /**
-     * Rinnova un annuncio attivo: la scadenza riparte da oggi. Se era già scaduto torna visibile e occupa di
-     * nuovo l'alloggio, quindi si ripetono i controlli di disponibilità e, per gli studenti, i limiti dell'autore.
+     * Rinnova un annuncio attivo: la scadenza riparte da oggi. Vale per due casi:
+     * - annuncio attivo: se era già scaduto torna visibile ed occupa di nuovo l'alloggio, quindi si ripetono i
+     *   controlli di disponibilità (D) e, per gli studenti, i limiti dell'autore (A);
+     * - richiesta in approvazione scaduta (il proprietario non ha risposto in tempo): il "rinnovo" la reinvia
+     *   al proprietario. Non occupa ancora l'alloggio, quindi si ripetono solo i limiti dell'autore (A): la
+     *   disponibilità (D) si controlla quando il proprietario approva.
      *
      * @param  Annuncio  $annuncio  l'annuncio da rinnovare; si riallinea ai dati correnti dentro la transazione
      * @return void
      *
-     * @throws RegolaViolata se l'annuncio non è più attivo o non può rientrare tra quelli aperti
+     * @throws RegolaViolata se l'annuncio non è più rinnovabile o non può rientrare tra quelli aperti
      */
     public function rinnova(Annuncio $annuncio): void
     {
         DB::connection('rentroom')->transaction(function () use ($annuncio): void {
             $this->bloccaEAggiorna($annuncio);
 
-            if ($annuncio->stato !== StatoAnnuncio::Attivo) {
+            $richiestaScaduta = $annuncio->stato === StatoAnnuncio::InApprovazione && $annuncio->isScaduto();
+
+            if ($annuncio->stato !== StatoAnnuncio::Attivo && ! $richiestaScaduta) {
                 throw new RegolaViolata(new Violazione(CodiceViolazione::StatoCambiato));
             }
 
-            $this->lanciaSe($this->ostacoli($annuncio));
+            $this->lanciaSe($richiestaScaduta ? $this->ostacoliDellAutore($annuncio) : $this->ostacoli($annuncio));
 
             $annuncio->prolunga();
             $annuncio->save();
@@ -166,7 +172,7 @@ class PubblicazioneAnnunci
      * pagine che vogliono mostrare l'ostacolo e gli annunci che lo causano (es. approvazioni, rinnovo).
      *
      * - Disponibilità (D): sempre, se l'annuncio ha un appartamento;
-     * - limiti dell'autore (A): solo se l'annuncio è uno studente e oggi non è aperto (scaduto), perché un
+     * - limiti dell'autore (A): solo se l'annuncio è di uno studente e oggi non è aperto (scaduto), perché un
      *   annuncio già aperto è già stato valutato rispetto agli altri dello studente.
      *
      * @param  Annuncio  $annuncio  un annuncio salvato
@@ -174,24 +180,47 @@ class PubblicazioneAnnunci
      */
     public function ostacoli(Annuncio $annuncio): ?Violazione 
     {
+        return $this->ostacoliDiDisponibilita($annuncio) ?? $this->ostacoliDellAutore($annuncio);
+    }
+
+    /**
+     * Regole D (disponibilità) per un annuncio salvato: si sovrappone agli annunci attivi del suo appartamento?
+     *
+     * @param  Annuncio  $annuncio
+     * @return Violazione|null
+     */
+    private function ostacoliDiDisponibilita(Annuncio $annuncio): ?Violazione
+    {
+        if ($annuncio->appartamento_id === null) {
+            return null;
+        }
+
         // CoesistenzaAnnunci è pura e per un posto letto deve conoscere i posti della stanza,
         // ma non può fare query. Se la relazione manca lancia un'eccezione, quindi la carichiamo prima qui.
-        $annuncio->loadMissing('stanza'); // carica la relazione stanza solo se non è già caricata, altrimenti non fa nulla
+        $annuncio->loadMissing('stanza'); // carica la relazione solo se non è già caricata, altrimenti non fa nulla
 
-        $violazione = null;
+        return $this->coesistenza->perAlloggio(
+            $annuncio,
+            Annuncio::attivi()->diAppartamento($annuncio->appartamento_id)->get()
+        );
+    }
 
-        if ($annuncio->appartamento_id !== null) {
-            $violazione = $this->coesistenza->perAlloggio(
-                $annuncio, 
-                Annuncio::attivi()->diAppartamento($annuncio->appartamento_id)->get()
-            );
+    /**
+     * Regole A (limiti dell'autore) per un annuncio salvato di uno studente che oggi non è aperto (scaduto):
+     * può rientrare tra gli annunci aperti dello studente? Per un annuncio già aperto, o del proprietario, non c'è nulla da controllare.
+     *
+     * @param  Annuncio  $annuncio
+     * @return Violazione|null
+     */
+    private function ostacoliDellAutore(Annuncio $annuncio): ?Violazione
+    {
+        if ($annuncio->tipo === TipoAnnuncio::OffertaAlloggio || $annuncio->isAperto()) {
+            return null;
         }
 
-        if ($violazione === null && $annuncio->tipo !== TipoAnnuncio::OffertaAlloggio && ! $annuncio->isAperto()) {
-            $violazione = $this->coesistenza->perAutore($annuncio, $this->apertiDi($annuncio->autore_id));
-        }
+        $annuncio->loadMissing('stanza');
 
-        return $violazione;
+        return $this->coesistenza->perAutore($annuncio, $this->apertiDi($annuncio->autore_id));
     }
 
     /**

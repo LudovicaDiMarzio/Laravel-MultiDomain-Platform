@@ -85,7 +85,7 @@ class OffertaAlloggioController extends Controller implements HasMiddleware
                 $request->validated()
             );
         } catch (RegolaViolata $e) {
-            return back()->withInput()->withErrors(['annuncio' => $e->violazione->messaggioConInvito()]);
+            return back()->withInput()->withErrors([$e->violazione->errori()]);
         }
 
         return redirect()

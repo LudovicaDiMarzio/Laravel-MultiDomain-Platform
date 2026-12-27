@@ -6,6 +6,7 @@ use App\Models\RentRoom\Annuncio;
 use App\Models\RentRoom\Enums\TipoAnnuncio;
 use App\Models\RentRoom\Enums\TipologiaAlloggio;
 use App\Models\RentRoom\Stanza;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use LogicException;
 
@@ -159,14 +160,23 @@ class CoesistenzaAnnunci
         $incompatibili = $altri->whereIn('tipo', $this->tipiIncompatibili($tipo));
 
         if ($incompatibili->isNotEmpty()) {
+            // Il testo nomina tutti i tipi incompatibili presenti (un Cercasi coinquilino può torvarsi contro
+            // sia un Cercasi alloggio sia un Subentro), così è coerente con l'elenco degli annunci da chiudere.
+            $altri = $incompatibili
+                ->map(fn (Annuncio $altro) => '«' . $altro->tipo->etichetta() . '»')
+                ->unique()
+                ->values()
+                ->all();
+
             return new Violazione(CodiceViolazione::TipiIncompatibili, $incompatibili, [
                 'tipo' => $tipo->etichetta(),
-                'altro' => $incompatibili->first()->tipo->etichetta(),
+                'altro' => Arr::join($altri, ', ', ' e '),
             ]);
         }
 
         // A3: i Cercasi coinquilino (anche più di uno, su unità diverse) riguardano lo stesso appartamento.
-        if ($tipo === TipoAnnuncio::RicercaCoinquilino) {
+        // Un candidato senza appartamento (il form prima della scelta del codice) non si confronta ancora.
+        if ($tipo === TipoAnnuncio::RicercaCoinquilino && $candidato->appartamento_id !== null) {
             $altroAppartamento = $altri
                 ->where('tipo', TipoAnnuncio::RicercaCoinquilino)
                 ->filter(fn (Annuncio $altro) => (int) $altro->appartamento_id !== (int) $candidato->appartamento_id);

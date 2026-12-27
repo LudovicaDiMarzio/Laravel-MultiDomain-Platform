@@ -148,7 +148,7 @@ class AnnuncioStudenteController extends Controller implements HasMiddleware
         try {
             $annuncio = $pubblicazione->pubblica($request->user('rentroom'), $tipoAnnuncio, $dati);
         } catch (RegolaViolata $e) {
-            return back()->withInput()->withErrors(['annuncio' => $e->violazione->messaggioConInvito()]);
+            return back()->withInput()->withErrors($e->violazione->errori());
         }
 
         if ($annuncio->stato === StatoAnnuncio::Attivo) {

@@ -1,6 +1,6 @@
 {{-- Importa le classi usate sotto, per scriverle senza il percorso completo --}}
 @use('App\Models\RentRoom\Enums\RuoloUtente')
-@use('App\Http\Requests\RentRoom\RegisterRequest')
+@use('App\Http\Requests\RentRoom\Auth\RegisterRequest')
 <!DOCTYPE html>
 <html lang="it">
 <head>

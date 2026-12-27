@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\RentRoom\Annuncio;
 use App\Services\RentRoom\PubblicazioneAnnunci;
 use App\Services\RentRoom\RegolaViolata;
+use App\Models\RentRoom\Enums\StatoAnnuncio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controllers\HasMiddleware;
@@ -75,17 +76,25 @@ class MieiAnnunciController extends Controller implements HasMiddleware
      */
     public function rinnova(Annuncio $annuncio, PubblicazioneAnnunci $pubblicazione): RedirectResponse
     {
+        // Una richiesta in approvazione scaduta si reinvia al proprietario: cambiano i testi, non l'operazione.
+        $reinvio = $annuncio->stato === StatoAnnuncio::InApprovazione;
+
         try {
             $pubblicazione->rinnova($annuncio);
         } catch (RegolaViolata $e) {
             return redirect()
                 ->route('rentroom.annunci.miei')
-                ->with('errore', 'Non puoi rinnovare questo annuncio. ' . $e->violazione->messaggioConInvito());
+                ->with('errore', ($reinvio ? 'Non puoi reinviare questa richiesta. ' : 'Non puoi rinnovare questo annuncio. ')
+                    . $e->violazione->messaggioConInvito());
         }
+
+        $scadenza = $annuncio->scade_il->format('d/m/Y');
 
         return redirect()
             ->route('rentroom.annunci.miei')
-            ->with('messaggio', 'Annuncio rinnovato: resterà visibile fino al ' . $annuncio->scade_il->format('d/m/Y') . '.')
+            ->with('messaggio', $reinvio
+                ? "Richiesta reinviata al proprietario: potrà approvarla fino al {$scadenza}."
+                : "Annuncio rinnovato: resterà visibile fino al {$scadenza}.")
             ->with('evidenzia', $annuncio->id);
     }
 }

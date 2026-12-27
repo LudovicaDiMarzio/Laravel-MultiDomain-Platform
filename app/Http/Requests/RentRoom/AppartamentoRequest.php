@@ -47,7 +47,9 @@ class AppartamentoRequest extends FormRequest
             // Composizione delle stanze: almeno una stanza richiesta per ogni appartamento
             'stanze' => ['required', 'array', 'min:1'],
             'stanze.*.id' => ['nullable', 'integer'],
-            'stanze.*.nome' => ['required', 'string', 'max:100'],
+            // "distinct:ignore_case": due stanze non possono avere lo stesso nome, senza distinguere maiuscole e
+            // minuscole. Altrimenti gli annunci le indicherebbero allo stesso modo e non si capirebbe di quale si parla.
+            'stanze.*.nome' => ['required', 'string', 'max:100', 'distinct:ignore_case'],
             'stanze.*.posti_letto' => ['required', 'integer', 'min:1', 'max:10'],
             'stanze.*.superficie' => ['nullable', 'integer', 'min:4', 'max:500'],
         ];
@@ -68,6 +70,7 @@ class AppartamentoRequest extends FormRequest
             'stanze.required' => 'Inserisci almeno una stanza per l\'appartamento.',
             'stanze.min' => 'Inserisci almeno una stanza per l\'appartamento.',
             'stanze.*.nome.required' => 'Ogni stanza deve avere un nome (es. Camera 1).',
+            'stanze.*.nome.distinct' => 'Due stanze non possono avere lo stesso nome.',
             'stanze.*.posti_letto.required' => 'Indica i posti letto per ogni stanza.',
             'stanze.*.posti_letto.min' => 'Ogni stanza deve avere almeno 1 posto letto.',
         ];
