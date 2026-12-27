@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * 
  * Il Model conosce le proprie condizioni temporali (scaduto, attivo, aperto, in corso) e le proprie
  * transizioni di stato. Non decide se un'operazione sia autorizzata (compito della Policy) né se le 
- * regole di business siano rispettate (compito delle classi di regole): chi chiama una transiazione 
+ * regole di business siano rispettate (compito delle classi di regole): chi chiama una transazione 
  * ha già fatto questi controlli e salva.
  * 
  * Tre insiemi, ciascuno con il suo scope (SQL) ed il suo predicato (PHP), da tenere allineati:
@@ -40,7 +40,7 @@ class Annuncio extends Model
     /**
      * Valori predefiniti di un annuncio nuovo, coerenti con quelli della tabella.
      * Nota: chi crea un annuncio imposta sempre lo stato in modo esplicito (PubblicazioneAnnunci),
-     * perché dispende dal tipo.
+     * perché dipende dal tipo.
      * 
      * @var array<string, mixed>
      */
@@ -50,7 +50,7 @@ class Annuncio extends Model
 
     /**
      * Campi compilabili in blocco. Restano fuori quelli che imposta il sistema: autore_id
-     * (l'utente loggato), stato e scade_il. Appartamento, stanza e polo arrivano dal form:
+     * (l'utente loggato), stato e scade_il. Appartamento, stanza e polo preferito arrivano dal form:
      * la Form Request controlla che esistano e che siano coerenti.
      *
      * @var list<string>
@@ -71,7 +71,7 @@ class Annuncio extends Model
     ];
 
     /**
-     * Le colonne enum diventano oggetti enum, le date ogetti Carbon.
+     * Le colonne enum diventano oggetti enum, le date oggetti Carbon.
      * 
      * @return array<string, string>
      */
@@ -222,7 +222,6 @@ class Annuncio extends Model
     public function prolunga(): void
     {
         $this->scade_il = today()->addDays(self::DURATA_GIORNI);
-        //$this-save();
     }
 
     // ------------------------------------------------------------------
@@ -303,7 +302,7 @@ class Annuncio extends Model
      */
     public function scopeConAlloggio(Builder $query): void
     {
-        // Produce WHERE tipo IN ('offerta_alloggio', 'ricerca_coinquilino', 'subentro)
+        // Produce WHERE tipo IN ('offerta_alloggio', 'ricerca_coinquilino', 'subentro')
         $query->whereIn('tipo', array_map(
             fn (TipoAnnuncio $tipo) => $tipo->value,
             TipoAnnuncio::conAlloggio()
@@ -320,18 +319,5 @@ class Annuncio extends Model
     public function scopeRicerche(Builder $query): void 
     {
         $query->where('tipo', TipoAnnuncio::RicercaAlloggio->value);
-    }
-
-    /**
-     * Vecchio nome di scopeAttivi(), mantenuto solo finché esistono i chiamanti da sostituire
-     * (home, DisponibilitaAlloggio). Da eliminare a fine revisione.
-     * TODO 
-     * @deprecated usare attivi()
-     * @param  Builder<Annuncio>  $query
-     * @return void
-     */
-    public function scopeVisibili(Builder $query): void
-    {
-        $this->scopeAttivi($query);
     }
 }
