@@ -230,8 +230,8 @@ class ScelteAlloggio
 
         return [
             'alloggi' => $voci->groupBy('gruppo'),
-            'bloccate' => $comeMotivo('blocco'),
-            'avvertite' => $comeMotivo('avviso'),
+            'bloccate' => $bloccate,
+            'avvertite' => $this->raggruppaPerCausa($comeMotivo('avviso'), $voci->count()),
             // Se ogni voce è bloccata non c'è nulla da scegliere: al posto del form si mostra il motivo.
             'bloccoTotale' => $voci->isNotEmpty() && $voci->every(fn (array $voce) => $voce['blocco'] !== null)
                 ? $this->riassumiBlocchi($bloccate)
