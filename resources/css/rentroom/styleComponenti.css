@@ -29,10 +29,20 @@
 .rr-btn--danger { color: #c0392b; border-color: #c0392b; }
 .rr-btn--danger:hover { color: #fff; background: #c0392b; }
 
-/* Pagina non ancora creata: pulsante visibile ma non cliccabile */
-.rr-btn--disabled { opacity: 0.5; cursor: not-allowed; }
-.rr-btn--disabled:hover { color: var(--rr-primary); background: var(--rr-card); }
-.rr-btn--primary.rr-btn--disabled:hover { color: #fff; background: var(--rr-primary); }
+/* Pulsante visibile ma non cliccabile: pagina non ancora creata (classe) oppure azione non
+   consentita (attributo disabled). Stesso aspetto sbiadito, senza effetto al passaggio del mouse. */
+.rr-btn--disabled,
+.rr-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.rr-btn--disabled:hover,
+.rr-btn:disabled:hover { color: var(--rr-primary); background: var(--rr-card); }
+.rr-btn--primary.rr-btn--disabled:hover,
+.rr-btn--primary:disabled:hover { color: #fff; background: var(--rr-primary); }
+.rr-btn--danger:disabled:hover { color: #c0392b; background: var(--rr-card); }
+
+/* L'attributo hidden non basta: .rr-btn ha display: inline-block, che prevale sul nascondere predefinito
+   del browser. Senza questa regola, "Annulla" in conferma.js (mostraAnnulla: false) resta visibile. */
+.rr-btn[hidden] { display: none; }
 
 /* ---------- Testi ---------- */
 
@@ -174,13 +184,26 @@
 .rr-stanza-row {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr auto;
-    align-items: end;
+    align-items: start; /* i campi restano sulla stessa linea anche se una colonna ha note o errori */
     gap: 0.8rem;
     padding: 0.9rem;
     background: #faf9fe;
     border: 1px solid var(--rr-border);
     border-radius: 12px;
 }
+
+/* Pulsante "Rimuovi" con l'eventuale nota sotto. Il padding in alto lo porta all'altezza dei campi,
+   saltando la riga delle etichette. */
+.rr-stanza-row__azione {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    max-width: 11rem;
+    padding-top: 1.6rem;
+}
+
+.rr-stanza-row__nota { font-size: 0.78rem; line-height: 1.3; color: var(--rr-text-muted); }
 
 .rr-code-box {
     margin-bottom: 1.5rem;
@@ -237,6 +260,10 @@
 @media (max-width: 640px) {
     .rr-stanza-row {
         grid-template-columns: 1fr;
+    }
+    .rr-stanza-row__azione {
+        padding-top: 0;
+        max-width: none;
     }
 }
 
