@@ -257,6 +257,83 @@
     border-top: 1px solid var(--rr-border);
 }
 
+/* ---------- Barra di ricerca ---------- */
+
+.rr-search { width: 100%; max-width: 900px; }
+
+.rr-search__fields {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    background: var(--rr-card);
+    border: 2px solid var(--rr-border);
+    border-radius: 999px;
+    box-shadow: var(--rr-shadow);
+}
+.rr-search__fields:disabled { opacity: 0.6; }
+
+.rr-search__field {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.4rem 1rem;
+    text-align: left;
+    border-radius: 999px;
+}
+.rr-search__field:focus-within { background: var(--rr-primary-light); }
+
+.rr-search__field span { font-size: 0.75rem; font-weight: 700; color: var(--rr-primary); }
+
+.rr-search__field input,
+.rr-search__field select {
+    width: 100%;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--rr-text);
+    background: transparent;
+    border: none;
+    outline: none;
+}
+
+.rr-search__btn {
+    flex: 0 0 3rem;
+    font-size: 1.4rem;
+    color: #fff;
+    background: var(--rr-primary);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.rr-search__btn:hover { background: var(--rr-primary-dark); }
+.rr-search__fields:disabled .rr-search__btn { cursor: not-allowed; }
+
+.rr-search__hint { margin-top: 0.5rem; font-size: 0.85rem; color: var(--rr-text-muted); }
+
+/* ---------- Mappa per scegliere la posizione (componente rentroom/campo-posizione) ---------- */
+
+   .rr-campo-mappa { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 1.2rem; }
+   .rr-campo-mappa__titolo { font-weight: 600; }
+   .rr-campo-mappa__stato { font-size: 0.85rem; color: var(--rr-text-muted); }
+
+   /* position + z-index creano un contesto a sé: i livelli interni di Leaflet (z-index fino a 1000)
+      non finiscono sopra la navbar, i menu e le finestre di dialogo. */
+   .rr-mappa {
+       position: relative;
+       z-index: 0;
+       height: 22rem;
+       border: 2px solid var(--rr-border);
+       border-radius: 12px;
+   }
+   .rr-mappa:focus-visible { outline: 3px solid var(--rr-primary); outline-offset: 2px; }
+
+@media (max-width: 768px) {
+    /* La barra diventa una colonna di campi */
+    .rr-search__fields { flex-direction: column; border-radius: 24px; }
+    .rr-search__btn { flex-basis: auto; height: 3rem; border-radius: 999px; }
+}
+
 @media (max-width: 640px) {
     .rr-stanza-row {
         grid-template-columns: 1fr;

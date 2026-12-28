@@ -40,9 +40,9 @@ class AppartamentoRequest extends FormRequest
             'numero_bagni' => ['required', 'integer', 'min:1', 'max:10'],
             'superficie' => ['nullable', 'integer', 'min:10', 'max:1000'],
 
-            // La posizione è facoltativa, ma se c'è servono entrambe le coordinate.
-            'latitudine' => ['nullable', 'required_with:longitudine', 'numeric', 'between:-90,90'],
-            'longitudine' => ['nullable', 'required_with:latitudine', 'numeric', 'between:-180,180'],
+            // La posizione è obbligatoria: serve alla mappa ed alla distanza dai poli.
+            'latitudine' => ['required', 'numeric', 'between:-90,90'],
+            'longitudine' => ['required', 'numeric', 'between:-180,180'],
 
             // Composizione delle stanze: almeno una stanza richiesta per ogni appartamento
             'stanze' => ['required', 'array', 'min:1'],
@@ -67,6 +67,15 @@ class AppartamentoRequest extends FormRequest
             'indirizzo.required' => 'Inserisci l\'indirizzo dell\'appartamento.',
             'numero_bagni.required' => 'Indica il numero di bagni.',
             'numero_bagni.min' => 'Deve esserci almeno 1 bagno.',
+
+            // Le coordinate arrivano insieme dal pin: stesso messaggio, la vista ne mostra uno solo.
+            'latitudine.required' => 'Scegli la posizione dell\'appartamento sulla mappa.',
+            'longitudine.required' => 'Scegli la posizione dell\'appartamento sulla mappa.',
+            'latitudine.numeric' => 'La posizione indicata non è valida: selezionala di nuovo sulla mappa.',
+            'longitudine.numeric' => 'La posizione indicata non è valida: selezionala di nuovo sulla mappa.',
+            'latitudine.between' => 'La posizione indicata non è valida: selezionala di nuovo sulla mappa.',
+            'longitudine.between' => 'La posizione indicata non è valida: selezionala di nuovo sulla mappa.',
+            
             'stanze.required' => 'Inserisci almeno una stanza per l\'appartamento.',
             'stanze.min' => 'Inserisci almeno una stanza per l\'appartamento.',
             'stanze.*.nome.required' => 'Ogni stanza deve avere un nome (es. Camera 1).',

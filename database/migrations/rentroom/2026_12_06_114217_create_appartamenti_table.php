@@ -32,11 +32,11 @@ return new class extends Migration
             $table->unsignedTinyInteger('numero_bagni')->default(1);
             $table->unsignedSmallInteger('superficie')->nullable(); // metri quadri
 
-            // Posizione sulla mappa (facoltativa nel db, ma il form la richiederà): servirà al filtro
-            // per polo (distanza) e alla ricerca per mappa.
+            // Posizione sulla mappa (obbligatoria): il proprietario mette un segnaposto nel form.
+            // Serve alla mappa ed alla distanza dai poli universitari (filtro "vicino ad un polo").
             // 7 decimali sono circa 1cm di precisione.
-            $table->decimal('latitudine', 10, 7)->nullable();
-            $table->decimal('longitudine', 10, 7)->nullable();
+            $table->decimal('latitudine', 10, 7);
+            $table->decimal('longitudine', 10, 7);
 
             $table->timestamps();
         });

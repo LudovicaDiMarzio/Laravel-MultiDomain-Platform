@@ -19,13 +19,13 @@ class RentRoomPoliSeeder extends Seeder
      */
     private const POLI = [
         // Via Vetoio, Coppito
-        ['nome' => 'Polo di Coppito', 'latitudine' => 42.368531, 'longitudine' => 13.351059],
+        ['nome' => 'Polo di Coppito', 'latitudine' => 42.367563, 'longitudine' => 13.3486651],
 
-        // Piazzale Ernesto Pontieri 1, Monteluco di Roio
-        ['nome' => 'Polo di Roio', 'latitudine' => 42.3367676, 'longitudine' => 13.3577942],
+        // Piazzale Ernesto Pontieri, Monteluco di Roio
+        ['nome' => 'Polo di Roio', 'latitudine' => 42.3373253, 'longitudine' => 13.3746486],
 
-        // Viale Nizza 14 (area umanistica)
-        ['nome' => 'Polo Centro', 'latitudine' => 42.3604223, 'longitudine' => 13.3665505],
+        // Viale Nizza 14 (area umanistica), vicino alla Fontana Luminosa
+        ['nome' => 'Polo Centro', 'latitudine' => 42.3554393, 'longitudine' => 13.3973488],
     ];
 
     /**

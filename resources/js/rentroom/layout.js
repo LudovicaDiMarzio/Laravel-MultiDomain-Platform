@@ -12,3 +12,8 @@ document.addEventListener('click', (evento) => {
         }
     });
 });
+
+// Mappe: Leaflet pesa (circa 50 KB compressi), quindi si carica solo nelle pagine che contengono una mappa.
+if (document.querySelector('[data-mappa-selezione]')) {
+    import('./mappa.js');
+}

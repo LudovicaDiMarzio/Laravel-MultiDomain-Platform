@@ -79,7 +79,7 @@
                           hint="Quartiere o zona: compare nelle card degli annunci." />
 
         <x-rentroom.field name="indirizzo" label="Indirizzo" :value="$appartamento->indirizzo" required wide maxlength="255"
-                          hint="L'indirizzo preciso non viene mostrato a tutti." />
+                          hint="Compare nel dettaglio dell'annuncio, visibile agli utenti registrati." />
 
         <x-rentroom.field name="numero_bagni" label="Numero di bagni" type="number" :value="$appartamento->numero_bagni"
                           required min="1" max="10" />
@@ -87,12 +87,10 @@
                           min="10" max="1000" />
 
         <x-rentroom.field name="descrizione" label="Descrizione" type="textarea" :value="$appartamento->descrizione" wide maxlength="2000" />
-
-        {{-- Provvisorio: nella fetta 1C questi due campi diventano un segnaposto sulla mappa --}}
-        <x-rentroom.field name="latitudine" label="Latitudine" type="number" :value="$appartamento->latitudine" step="any"
-                          hint="Facoltativa (provvisoria: sarà scelta sulla mappa)." />
-        <x-rentroom.field name="longitudine" label="Longitudine" type="number" :value="$appartamento->longitudine" step="any" />
     </div>
+
+    {{-- Posizione dell'appartamento: segnaposto sulla mappa (obbligatorio), serve alla mappa ed alla distanza dai poli --}}
+    <x-rentroom.campo-posizione :latitudine="$appartamento->latitudine" :longitudine="$appartamento->longitudine" />
 
     <hr class="rr-form__divider">
 
