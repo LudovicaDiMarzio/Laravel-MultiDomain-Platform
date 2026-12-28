@@ -48,6 +48,35 @@ enum TipoAnnuncio: string
         return [self::OffertaAlloggio, self::RicercaCoinquilino, self::Subentro];
     }
 
+        /**
+     * Indica se l'annuncio, per essere pubblicato, deve essere approvato dal proprietario dell'appartamento.
+     * È l'unico punto che lo dice: lo stato iniziale e i campi modificabili ne derivano.
+     */
+    public function richiedeApprovazione(): bool
+    {
+        return in_array($this, [self::RicercaCoinquilino, self::Subentro], true);
+    }
+
+    /**
+     * I campi che l'autore può modificare dopo la pubblicazione. Restano fuori quelli su cui lavorano le regole;
+     * per i tipi approvati dal proprietario restano fuori anche le condizioni economiche e la disponibilità.
+     *
+     * @return list<string>
+     */
+    public function campiModificabili(): array
+    {
+        $testi = ['titolo', 'descrizione'];
+
+        if ($this->richiedeApprovazione()) {
+            return $testi;
+        }
+
+        return match ($this) {
+            self::OffertaAlloggio => [...$testi, 'prezzo_mensile', 'spese_incluse', 'deposito_cauzionale', 'disponibile_dal'],
+            default => [...$testi, 'tipologia', 'polo_preferito_id', 'prezzo_mensile', 'disponibile_dal'],
+        };
+    }
+
     /**
      * Parte dell'indirizzo web che identifica il tipo (es. /annunci/nuovo/cercasi).
      */

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\RentRoom;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\RentRoom\ModificaAnnuncioRequest;
 use App\Models\RentRoom\Annuncio;
+use App\Models\RentRoom\PoloUniversitario;
 use App\Services\RentRoom\PubblicazioneAnnunci;
 use App\Services\RentRoom\RegolaViolata;
 use App\Models\RentRoom\Enums\StatoAnnuncio;
@@ -29,6 +31,7 @@ class MieiAnnunciController extends Controller implements HasMiddleware
     {
         return [
             new Middleware('can:viewAny,' . Annuncio::class, only: ['index']),
+            new Middleware('can:modifica,annuncio', only:['modifica', 'aggiorna']),
             new Middleware('can:chiudi,annuncio', only: ['chiudi']),
             new Middleware('can:rinnova,annuncio', only: ['rinnova']),
         ];
@@ -48,6 +51,44 @@ class MieiAnnunciController extends Controller implements HasMiddleware
             ->get();
 
         return view('rentroom.annunci.miei', compact('annunci'));
+    }
+
+    /**
+     * Form di modifica dell'annuncio. I campi che si possono cambiare dipendono dal tipo (vedi 
+     * TipoAnnuncio::campiModificabili()); gli altri si mostrano soltanto, con il motivo.
+     * 
+     * @param Annuncio $annuncio
+     * @return View
+     */
+    public function modifica(Annuncio $annuncio): View
+    {
+        $annuncio->load(['appartamento', 'stanza']);
+
+        return view('rentroom.annunci.modifica', [
+            'annuncio' => $annuncio,
+            // Solo il Cercasi sceglie un polo: gli altri tipi non lo usano.
+            'poli' => in_array('polo_preferito_id', $annuncio->tipo->campiModificabili(), true)
+                ? PoloUniversitario::orderBy('nome')->get()
+                : collect(),
+        ]);
+    }
+
+    /**
+     * Salva le modifiche. Cambiano solo i campi ammessi per il tipo (la Request scarta gli altri); stato e
+     * scadenza restano quelli di prima, quindi non serve una nuova approvazione né nuovi controlli.
+     *
+     * @param ModificaAnnuncioRequest $request
+     * @param Annuncio $annuncio
+     * @return RedirectResponse
+     */
+    public function aggiorna(ModificaAnnuncioRequest $request, Annuncio $annuncio): RedirectResponse
+    {
+        $annuncio->update($request->validated());
+
+        return redirect()
+            ->route('rentroom.annunci.miei')
+            ->with('messaggio', 'Annuncio aggiornato.')
+            ->with('evidenzia', $annuncio->id);
     }
 
     /**

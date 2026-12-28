@@ -78,6 +78,11 @@
     </div>
 
     <div class="rr-row__actions">
+        {{-- Modifica: testi e, dove consentito, condizioni (quali campi lo decide TipoAnnuncio::campiModificabili()) --}}
+        @can('modifica', $annuncio)
+            <a href="{{ route('rentroom.annunci.modifica', $annuncio) }}" class="rr-btn rr-btn--small">Modifica</a>
+        @endcan
+        
         @can('rinnova', $annuncio)
             @if ($reinvia)
                 {{-- Richiesta scaduta: la reinvia al proprietario per altri giorni. La conferma è il riquadro di conferma.js --}}

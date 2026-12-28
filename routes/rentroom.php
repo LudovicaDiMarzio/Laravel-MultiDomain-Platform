@@ -75,31 +75,39 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
             ->except('show')
             ->parameters(['appartamenti' => 'appartamento']);
 
-        // Annunci (proprietario): offerta del proprietario e gestione dei propri annunci.
-        // Nota: il nome rentroom.annunci.index resta libero per il catalogo pubblico.
-        // I form di pubblicazione (GET) ricordano da dove si arriva, per il pulsante "Annulla".
+                // ---- Pubblicare un annuncio. I form (GET) ricordano da dove si arriva, per il pulsante "Annulla".
+
+        // Offerta di un alloggio: solo proprietari (Policy creaOfferta).
         Route::get('annunci/nuovo/offerta', [OffertaAlloggioController::class, 'create'])
             ->middleware(RicordaProvenienzaForm::class)
             ->name('annunci.offerta.create');
         Route::post('annunci/nuovo/offerta', [OffertaAlloggioController::class, 'store'])->name('annunci.offerta.store');
-        Route::get('i-miei-annunci', [MieiAnnunciController::class, 'index'])->name('annunci.miei');
-        Route::post('annunci/{annuncio}/chiudi', [MieiAnnunciController::class, 'chiudi'])->name('annunci.chiudi');
-        Route::post('annunci/{annuncio}/rinnova', [MieiAnnunciController::class, 'rinnova'])->name('annunci.rinnova');
 
-        // Annunci (studenti): {tipo} = cercasi | coinquilino | subentro.
+        // Cercasi alloggio, cercasi coinquilino e subentro: solo studenti. {tipo} = cercasi | coinquilino | subentro.
         // Le rotte hanno un limite di richieste: da qui passa la verifica del codice appartamento.
         // Nota: se viene superato il numero massimo di richieste per la rotta, Laravel risponde
-        // con un errore HTTP 429 - Too Many Requests; trascorso l'intervallo di tempo previsto, le 
+        // con un errore HTTP 429 - Too Many Requests; trascorso l'intervallo di tempo previsto, le
         // richieste tornano disponibili.
         Route::get('annunci/nuovo/{tipo}', [AnnuncioStudenteController::class, 'create'])
             ->where('tipo', 'cercasi|coinquilino|subentro')
-            ->middleware('throttle:20,1', RicordaProvenienzaForm::class) // 20 = numero massimo di richieste consentite, 1 = intervallo di tempo in minuti.
+            ->middleware(['throttle:20,1', RicordaProvenienzaForm::class]) // 20 = richieste massime, 1 = intervallo in minuti.
             ->name('annunci.studente.create');
         Route::post('annunci/nuovo/{tipo}', [AnnuncioStudenteController::class, 'store'])
             ->where('tipo', 'cercasi|coinquilino|subentro')
             ->middleware('throttle:20,1')
             ->name('annunci.studente.store');
 
+        // ---- Gestire i propri annunci ("I miei annunci"): studenti e proprietari, ognuno i suoi.
+        // Nota: il nome rentroom.annunci.index resta libero per il catalogo pubblico.
+        // I permessi sono nelle Policy (can: nel controller): "chiudi" vale anche per il proprietario
+        // dell'appartamento, che chiude gli annunci degli studenti dalla pagina delle approvazioni.
+        Route::get('i-miei-annunci', [MieiAnnunciController::class, 'index'])->name('annunci.miei');
+        Route::get('annunci/{annuncio}/modifica', [MieiAnnunciController::class, 'modifica'])->name('annunci.modifica');
+        Route::put('annunci/{annuncio}', [MieiAnnunciController::class, 'aggiorna'])->name('annunci.aggiorna');
+        Route::post('annunci/{annuncio}/chiudi', [MieiAnnunciController::class, 'chiudi'])->name('annunci.chiudi');
+        Route::post('annunci/{annuncio}/rinnova', [MieiAnnunciController::class, 'rinnova'])->name('annunci.rinnova');
+
+        // ---- Approvazione degli annunci degli studenti (coinquilino e subentro): solo proprietari.
         Route::get('approvazioni', [ApprovazioneAnnunciController::class, 'index'])->name('approvazioni.index');
         Route::post('annunci/{annuncio}/approva', [ApprovazioneAnnunciController::class, 'approva'])->name('annunci.approva');
         Route::post('annunci/{annuncio}/rifiuta', [ApprovazioneAnnunciController::class, 'rifiuta'])->name('annunci.rifiuta');

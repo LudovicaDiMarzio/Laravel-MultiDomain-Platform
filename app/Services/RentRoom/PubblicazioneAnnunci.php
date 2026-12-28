@@ -233,10 +233,7 @@ class PubblicazioneAnnunci
      */
     private function statoIniziale(TipoAnnuncio $tipo): StatoAnnuncio
     {
-        return match ($tipo) {
-            TipoAnnuncio::OffertaAlloggio, TipoAnnuncio::RicercaAlloggio => StatoAnnuncio::Attivo,
-            TipoAnnuncio::RicercaCoinquilino, TipoAnnuncio::Subentro => StatoAnnuncio::InApprovazione,
-        };
+        return $tipo->richiedeApprovazione() ? StatoAnnuncio::InApprovazione : StatoAnnuncio::Attivo;
     }
 
     /**
