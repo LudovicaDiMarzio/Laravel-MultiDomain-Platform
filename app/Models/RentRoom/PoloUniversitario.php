@@ -10,6 +10,14 @@ use Illuminate\Database\Eloquent\Model;
  */
 class PoloUniversitario extends Model
 {
+    /**
+     * Distanza massima, in km in linea d'aria, entro cui un appartamento si considera "vicino" ad un polo.
+     * È uguale per tutti i poli ed è fissa: l'utente non la sceglie. Il catalogo la usa per filtrare
+     * quando si seleziona un polo e per decidere se mostrare "a X km dal polo" sulla card.
+     * Non tutti gli appartamenti sono vicini ad un polo: fuori da questo raggio non si mostra nulla.
+     */
+    public const RAGGIO_VICINANZA_KM = 2;
+    
     protected $connection = 'rentroom';
     protected $table = 'poli_universitari';
 

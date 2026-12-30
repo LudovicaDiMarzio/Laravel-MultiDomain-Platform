@@ -4,6 +4,7 @@ namespace App\Http\Controllers\RentRoom;
 
 use App\Http\Controllers\Controller;
 use App\Models\RentRoom\Annuncio;
+use App\Models\RentRoom\Appartamento;
 use App\Models\RentRoom\PoloUniversitario;
 use App\Models\RentRoom\Utente;
 use Illuminate\Support\Facades\Auth;
@@ -41,10 +42,12 @@ class HomeController extends Controller
             ]);
         }
 
-        // Ospiti e studenti vedono la barra di ricerca, che ha bisogno dei poli universitari.
+        // Ospiti e studenti vedono la barra di ricerca, che ha bisogno dei poli universitari
+        // e delle zone da suggerire nel campo "Dove".
         $dati = [
             'utente' => $utente, // la vista lo userà per distinguere tra ospite e studente
             'poli' => PoloUniversitario::orderBy('nome')->get(),
+            'zone' => Appartamento::zoneNelCatalogo(),
         ];
 
         if ($utente === null) {

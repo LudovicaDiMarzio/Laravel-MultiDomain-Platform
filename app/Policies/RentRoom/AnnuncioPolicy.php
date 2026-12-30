@@ -30,6 +30,32 @@ class AnnuncioPolicy
     }
 
     /**
+     * Il catalogo degli alloggi è per gli ospiti e per gli studenti. Il proprietario non lo usa: per lui c'è
+     * la bacheca delle richieste degli studenti (il controller lo manda lì).
+     * Nota: "?Utente" (con il '?') fa arrivare qui anche gli ospiti, con $utente = null;
+     * senza, Laravel risponderebbe "no" a chi non è loggato senza nemmeno chiamare il metodo.
+     * 
+     * @param Utente|null $utente
+     * @return bool
+     */
+    public function vedeCatalogo(?Utente $utente): bool
+    {
+        return $utente === null || $utente->isStudente();
+    }
+
+    /**
+     * La bacheca delle richieste degli studenti (chi cerca casa) è per gli utenti registrati: studenti e proprietari.
+     * Un ospite non ha un Utente, quindi Laravel lo esclude da solo (il parametro non ha il '?').
+     * 
+     * @param Utente $utente
+     * @return bool
+     */
+    public function vedeRichieste(Utente $utente): bool
+    {
+        return $utente->isStudente() || $utente->isProprietario();
+    }
+
+    /**
      * Solo i proprietari possono pubblicare l'offerta di un alloggio (tipologia 'offerta_alloggio').
      * 
      * @param Utente $utente

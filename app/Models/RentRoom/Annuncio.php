@@ -24,6 +24,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * - in corso: stato attivo o in approvazione, anche se scaduto;
  * - aperto: in corso e non scaduto;
  * - attivo: stato attivo e non scaduto.
+ * 
+ * Gli ultimi scope (nelLuogo, nelPrezzo, disponibileEntro, vicinoAPolo, ordinaPer) sono dei filtri del catalogo.
  */
 class Annuncio extends Model
 {
@@ -33,7 +35,40 @@ class Annuncio extends Model
      * Durata in giorni di un annuncio, dalla pubblicazione, dall'approvazione o dall'ultimo rinnovo.
      */
     public const DURATA_GIORNI = 30;
+
+    /**
+     * Ordimenti possibili del catalogo (li usano la Form Request, per validare, e scopeOrdinaPer()).
+     * "vicinanza" ha senso solo quando si è scelto un polo.
+     * 
+     * @var list<string>
+     */
+    public const ORDINAMENTI = ['recenti', 'prezzo_asc', 'prezzo_desc', 'vicinanza'];
     
+    /**
+     * Opzioni del filtro di disponibilità del catalogo: chiave => giorni da oggi.
+     * "subito" (0 giorni) significa già disponibile; le altre includono anche gli annunci già disponibili.
+     * 
+     * @var array<string, int> 
+     */
+    public const DISPONIBILITA_FILTRI = ['subito' => 0, '30_giorni' => 30, '3_mesi' => 90];
+
+    /**
+     * Fasce di prezzo mensile del filtro del catalogo: chiave => [da, a]. La chiave è quella che viaggia
+     * nell'indirizzo della pagina (?fasce[]=da_250). "da" è compreso e "a" è escluso: "Da 250 a 350 €"
+     * contiene 250 ma non 350, che appartiene alla fascia successiva, così ogni prezzo cade in una sola fascia.
+     * L'ultima fascia non ha limite ("a" = null). Per cambiare le fasce basta modificare questo elenco:
+     * filtro, validazione ed etichette seguono da soli.
+     *
+     * @var array<string, array{0: int, 1: int|null}>
+     */
+    public const FASCE_PREZZO = [
+        'sotto_250' => [0, 250],
+        'da_250' => [250, 350],
+        'da_350' => [350, 450],
+        'da_450' => [450, 600],
+        'da_600' => [600, null],
+    ];
+
     protected $connection = 'rentroom';
     protected $table = 'annunci';
 
@@ -319,5 +354,134 @@ class Annuncio extends Model
     public function scopeRicerche(Builder $query): void 
     {
         $query->where('tipo', TipoAnnuncio::RicercaAlloggio->value);
+    }
+
+    // ------------------------------------------------------------------
+    // Filtri del catalogo (Annuncio::attivi()->conAlloggio()->nelLuogo(...)->...)
+    // Ognuno è un pezzo di query riutilizzabile; il controller li compone solo per i filtri scelti.
+    // ------------------------------------------------------------------
+
+    /**
+     * Annunci il cui appartamento è nel luogo cercato: il testo libero si cerca nella città e nella zona
+     * (es. "aquila", "pettino").
+     * 
+     * @param Builder<Annuncio> $query
+     * @param string|null $dove testo libero; vuoto = nessun filtro
+     * @return void
+     */
+    public function scopeNelLuogo(Builder $query, ?string $dove): void
+    {
+        if ($dove === null) {
+            return;
+        }
+
+        // addcslashes: % e _ digitati dall'utente valgono come lettere, non come jolly di LIKE.
+        $testo = '%' . addcslashes($dove, '%_\\') . '%';
+
+        $query->whereHas('appartamento', fn (Builder $appartamento) => $appartamento
+            ->where(fn (Builder $luogo) => $luogo->where('citta', 'like', $testo)->orWhere('zona', 'like', $testo)));
+    }
+
+    /**
+     * Testo di una fascia di prezzo da mostrare all'utente ("Da 250 a 350 €"), ricavato dagli estremi:
+     * non va riscritto se cambiano le fasce. Lo usano la barra di ricerca e la colonna dei filtri.
+     * 
+     * @param string $chiave una chiave di self::FASCE_PREZZO
+     * @return string
+     */
+    public static function etichettaFascia(string $chiave): string
+    {
+        [$da, $a] = self::FASCE_PREZZO[$chiave];
+
+        return match (true) {
+            $da === 0 => "Meno di {$a} €",
+            $a === null => "Da {$da} € in su",
+            default => "Da {$da} a {$a} €",
+        };
+    }
+
+    /**
+     * Annunci con il prezzo dentro almeno una delle fasce scelte (le fasce si sommano tra loro).
+     * Gli annunci senza prezzo non compaiono quando si filtra per prezzo.
+     * 
+     * @param Builder<Annuncio> $query
+     * @param list<string> $fasce chiavi di self::FASCE_PREZZO; vuoto = nessun filtro
+     * @return void
+     */
+    public function scopeNelPrezzo(Builder $query, array $fasce = []): void
+    {
+        if ($fasce === []) {
+            return;
+        }
+
+        // Un unico gruppo tra parentesi: (fascia1 OR fascia2 ...) AND il resto della query.
+        $query->where(function (Builder $gruppo) use ($fasce) {
+            foreach ($fasce as $chiave) {
+                [$da, $a] = self::FASCE_PREZZO[$chiave];
+
+                $gruppo->orWhere(function (Builder $intervallo) use ($da, $a) {
+                    $intervallo->where('prezzo_mensile', '>=', $da);
+
+                    if ($a !== null) {
+                        $intervallo->where('prezzo_mensile', '<', $a);
+                    }
+                });
+            }
+        });
+    }
+
+    /**
+     * Annunci disponibili entro un certo numero di giorni da oggi. Senza data di disponibilità l'alloggio
+     * si considera disponibile subito.
+     * 
+     * @param Builder<Annuncio> $query
+     * @param int $giorni 0 = già disponibile
+     * @return void
+     */
+    public function scopeDisponibileEntro(Builder $query, int $giorni): void
+    {
+        $query->where(fn (Builder $q) => $q->whereNull('disponibile_dal')
+            ->orWhere('disponibile_dal', '<=', today()->addDays($giorni)->toDateString()));
+    }
+
+    /**
+     * Annunci il cui appartamento è vicino al polo (entro PoloUniversitario::RAGGIO_VICINANZA_KM).
+     * Il calcolo della distanza è nell'Appartamento.
+     * 
+     * @param Builder<Annuncio> $query
+     * @param PoloUniversitario $polo
+     * @return void
+     */
+    public function scopeVicinoAPolo(Builder $query, PoloUniversitario $polo): void
+    {
+        $query->whereHas('appartamento', fn (Builder $appartamento) => $appartamento
+            ->entroKmDa($polo, PoloUniversitario::RAGGIO_VICINANZA_KM));
+    }
+
+    /**
+     * Ordina gli annunci. A parità di criterio, i più recenti vengono prima (così l'ordine è stabile).
+     * 
+     * @param Builder<Annuncio> $query
+     * @param string $ordine uno dei valori di self::ORDINAMENTI; un valore sconosciuto vale "recenti"
+     * @param PoloUniversitario|null $polo serve solo per "vicinanza"; senza polo l'ordine è "recenti"
+     * @return void
+     */
+    public function scopeOrdinaPer(Builder $query, string $ordine, ?PoloUniversitario $polo = null): void
+    {
+        if ($ordine === 'vicinanza' && $polo !== null) {
+            // La distanza dell'appartamento dell'annuncio, calcolata con una sottoquery solo per ordinare.
+            [$distanza, $valori] = Appartamento::espressioneDistanzaKm($polo);
+
+            $query->orderByRaw(
+                "(SELECT {$distanza} FROM appartamenti WHERE appartamenti.id = annunci.appartamento_id) ASC",
+                $valori
+            );
+        } elseif ($ordine === 'prezzo_asc' || $ordine === 'prezzo_desc') {
+            // Prima gli annunci con prezzo, poi quelli senza, in entrambe le direzioni.
+            $query->orderByRaw('prezzo_mensile IS NULL')
+                ->orderBy('prezzo_mensile', $ordine === 'prezzo_asc' ? 'asc' : 'desc');
+        }
+
+        $query->orderByDesc('created_at')->orderByDesc('id');
     }
 }
