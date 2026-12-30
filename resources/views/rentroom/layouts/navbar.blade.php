@@ -27,19 +27,22 @@ Usa $utenteLoggato, definito in layouts/layout.blade.php.
                 </details>
             @endif
 
-            {{-- Bacheche: lo studente vede chi cerca casa e chi offre un posto; il proprietario solo chi cerca casa --}}
-            <details class="rr-dropdown">
-                <summary class="rr-nav-link">
-                    <span class="rr-nav-link__text">Bacheche</span>
-                    <i class="bx bx-chevron-down"></i>
-                </summary>
-                <div class="rr-dropdown__menu">
-                    <x-rentroom.nav-link route="rentroom.bacheche.cercasi">Bacheca cercasi</x-rentroom.nav-link>
-                    @if ($utenteLoggato->isStudente())
-                        <x-rentroom.nav-link route="rentroom.bacheche.affittasi">Bacheca affittasi</x-rentroom.nav-link>
-                    @endif
-                </div>
-            </details>
+            {{-- Annunci. Lo studente vede due pagine: gli alloggi disponibili (catalogo) e le richieste di chi cerca
+                 casa. Il proprietario non usa il catalogo: ha solo le richieste degli studenti. --}}
+            @if ($utenteLoggato->isStudente())
+                <details class="rr-dropdown">
+                    <summary class="rr-nav-link">
+                        <span class="rr-nav-link__text">Annunci</span>
+                        <i class="bx bx-chevron-down"></i>
+                    </summary>
+                    <div class="rr-dropdown__menu">
+                        <x-rentroom.nav-link route="rentroom.annunci.index">Alloggi disponibili</x-rentroom.nav-link>
+                        <x-rentroom.nav-link route="rentroom.richieste.index">Richieste degli studenti</x-rentroom.nav-link>
+                    </div>
+                </details>
+            @else
+                <x-rentroom.nav-link route="rentroom.richieste.index">Richieste degli studenti</x-rentroom.nav-link>
+            @endif
 
             {{-- Il proprietario va direttamente al form dell'offerta; lo studente sceglie il tipo nel pop-up --}}
             @if ($utenteLoggato->isProprietario())
@@ -72,6 +75,9 @@ Usa $utenteLoggato, definito in layouts/layout.blade.php.
             <button type="button" class="rr-nav-link" data-apri-pubblica>
                 <i class="bx bx-plus-circle"></i><span class="rr-nav-link__text">Pubblica annuncio</span>
             </button>
+
+            {{-- L'ospite vede solo il catalogo --}}
+            <x-rentroom.nav-link route="rentroom.annunci.index">Annunci</x-rentroom.nav-link>
 
             <x-rentroom.nav-link route="rentroom.login" icon="bx bx-user-circle">Accedi</x-rentroom.nav-link>
             <x-rentroom.nav-link route="rentroom.register" class="rr-nav-link--cta">Registrati</x-rentroom.nav-link>

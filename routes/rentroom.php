@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\RentRoom\AnnuncioStudenteController;
+use App\Http\Controllers\RentRoom\CatalogoController;
 use App\Http\Controllers\RentRoom\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\RentRoom\HomeController;
 use App\Http\Controllers\RentRoom\Auth\RegisteredUserController;
@@ -21,6 +22,10 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
 
     // Rotta principale del modulo RentRoom (risponde a /rentroom)
     Route::get('/', [HomeController::class, 'index'])->name('home');
+
+    // Catalogo degli alloggi: pubblico (ospiti e studenti; i proprietari vengono mandati alle richieste).
+    // Non è in un gruppo "auth": il permesso (AnnuncioPolicy::vedeCatalogo) lo controlla il controller.
+    Route::get('annunci', [CatalogoController::class, 'index'])->name('annunci.index');
 
     // Ospiti: accessibili solo a chi NON è autenticato.
     // Se in futuro si aggiunge il guard dell'amministatore, va elencato qui: guest:rentroom,amministratore
@@ -75,7 +80,7 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
             ->except('show')
             ->parameters(['appartamenti' => 'appartamento']);
 
-                // ---- Pubblicare un annuncio. I form (GET) ricordano da dove si arriva, per il pulsante "Annulla".
+        // ---- Pubblicare un annuncio. I form (GET) ricordano da dove si arriva, per il pulsante "Annulla".
 
         // Offerta di un alloggio: solo proprietari (Policy creaOfferta).
         Route::get('annunci/nuovo/offerta', [OffertaAlloggioController::class, 'create'])

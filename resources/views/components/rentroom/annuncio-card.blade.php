@@ -1,26 +1,29 @@
-{{-- Card di un annuncio che offre un alloggio (offerta, coinquilino, subentro).
+{{-- Card di un annuncio che offre un alloggio (offerta, coinquilino, subentro): la stessa nella home e nel catalogo.
      Per ora non è cliccabile: il dettaglio arriverà. L'immagine per ora è un segnaposto. --}}
 @props([
     'annuncio', // l'Annuncio, con la relazione "appartamento.stanze" già caricata
+    'poli' => null, // tutti i poli (facoltativo): se c'è, la card mostra la distanza dal polo vicino
+    'poloScelto' => null, // il polo scelto dall'utente (facoltativo): la distanza si riferisce a quello
 ])
 
-@use('App\Models\RentRoom\Enums\TipoAnnuncio')
 @use('App\Models\RentRoom\Enums\TipologiaAlloggio')
 
 @php
     $appartamento = $annuncio->appartamento;
     $luogo = collect([$appartamento?->citta, $appartamento?->zona])->filter()->implode(' - ');
     $coinquilini = $annuncio->coinquilini_presenti;
+
+    // Non tutti gli appartamenti sono vicini ad un polo: se nessuno è entro il raggio, $vicinanza è null
+    // e la riga non compare. Nella home non si passano i poli, quindi non compare mai.
+    $vicinanza = ($poli && $appartamento) ? $appartamento->poloVicino($poli, $poloScelto) : null;
 @endphp
 
 <article class="rr-card">
     <div class="rr-card__media">
         <i class="bx bx-building-house"></i>
 
-        {{-- Etichetta in alto a sinistra: solo per i tipi diversi dalla semplice offerta --}}
-        @if ($annuncio->tipo !== TipoAnnuncio::OffertaAlloggio)
-            <span class="rr-card__tag">{{ $annuncio->tipo->etichetta() }}</span>
-        @endif
+        {{-- Tipo di annuncio in alto a sinistra: sempre visibile, perché nel catalogo i tipi sono mescolati --}}
+        <span class="rr-card__tag">{{ $annuncio->tipo->etichetta() }}</span>
 
         {{-- Tipologia in alto a destra --}}
         @if ($annuncio->tipologia)
@@ -29,8 +32,17 @@
     </div>
 
     <div class="rr-card__body">
-        <h3 class="rr-card__place">{{ $luogo ?: "L'Aquila" }}</h3>
+        <h3 class="rr-card__title">{{ $annuncio->titolo }}</h3>
 
+        <p class="rr-card__place">{{ $luogo ?: "L'Aquila" }}</p>
+
+        @if ($vicinanza)
+            <p class="rr-card__vicino">
+                <i class="bx bx-map"></i>
+                a {{ number_format($vicinanza['km'], 1, ',', '.') }} km dal {{ $vicinanza['polo']->nome }}
+            </p>
+        @endif
+        
         <p class="rr-card__meta">
             <x-rentroom.disponibilita-annuncio :annuncio="$annuncio" />
         </p>

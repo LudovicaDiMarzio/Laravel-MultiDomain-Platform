@@ -1,7 +1,8 @@
 /* =============================================
    RENTROOM — styleComponenti.css
    Elementi usati in più pagine del modulo: pulsanti, intestazione di pagina,
-   righe di elenco e campi dei form. Caricato dal layout.
+   righe di elenco, campi dei form, barra di ricerca, card degli annunci e pagine di ricerca
+   (catalogo). Caricato dal layout.
    ============================================= */
 
 /* ---------- Pulsanti ---------- */
@@ -327,6 +328,197 @@
        border-radius: 12px;
    }
    .rr-mappa:focus-visible { outline: 3px solid var(--rr-primary); outline-offset: 2px; }
+
+/* ---------- Card degli annunci (home e catalogo) ---------- */
+
+.rr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.5rem;
+}
+
+.rr-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--rr-card);
+    border: 1px solid var(--rr-border);
+    border-radius: 16px;
+    box-shadow: var(--rr-shadow);
+}
+
+/* Segnaposto dell'immagine (le immagini arriveranno più avanti) */
+.rr-card__media {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 160px;
+    font-size: 3.5rem;
+    color: #b7a9ee;
+    background: linear-gradient(135deg, var(--rr-primary-light), #d9d1f7);
+}
+
+.rr-card__tag,
+.rr-card__badge {
+    position: absolute;
+    top: 0.7rem;
+    padding: 0.2rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--rr-text);
+    background: #fff;
+    border-radius: 999px;
+}
+.rr-card__tag { left: 0.7rem; }
+.rr-card__badge { right: 0.7rem; border: 2px solid var(--rr-text); }
+
+.rr-card__body { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 1.2rem 1.2rem; }
+.rr-card__title { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+.rr-card__place { font-size: 0.9rem; font-weight: 600; color: var(--rr-text-muted); }
+.rr-card__meta { font-size: 0.85rem; color: var(--rr-text-muted); }
+
+/* "a 0,6 km dal Polo Centro": compare solo se l'appartamento è entro il raggio di un polo */
+.rr-card__vicino {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    align-self: flex-start;
+    margin: 0.2rem 0;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--rr-primary-dark);
+    background: var(--rr-primary-light);
+    border-radius: 999px;
+}
+
+.rr-card__price { margin-top: 0.4rem; font-size: 1.2rem; font-weight: 700; color: var(--rr-primary); }
+.rr-card__price small { font-size: 0.8rem; font-weight: 400; color: var(--rr-text-muted); }
+.rr-card__note { margin-left: 0.4rem; font-size: 0.75rem; font-weight: 600; color: #49b232; }
+.rr-card__note--no { color: var(--rr-text-muted); }
+
+/* ---------- Pagina di ricerca: barra in alto, colonna dei filtri, risultati ---------- */
+
+.rr-catalogo {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    grid-template-areas:
+        "ricerca ricerca"
+        "filtri risultati";
+    align-items: start;
+    gap: 1.5rem 2rem;
+}
+
+.rr-catalogo__ricerca {
+    grid-area: ricerca;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    text-align: center;
+}
+.rr-catalogo__titolo { font-size: 1.8rem; font-weight: 700; }
+
+.rr-catalogo__risultati { grid-area: risultati; min-width: 0; }
+
+.rr-catalogo__vuoto { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; padding: 2rem 0; }
+
+/* ---------- Colonna dei filtri ---------- */
+
+.rr-filtri {
+    grid-area: filtri;
+    padding: 1.2rem;
+    background: var(--rr-card);
+    border: 1px solid var(--rr-border);
+    border-radius: 16px;
+    box-shadow: var(--rr-shadow);
+}
+
+/* Il titolo serve solo su schermi piccoli, dove i filtri si possono chiudere (vedi media query in fondo) */
+.rr-filtri > summary { display: none; font-weight: 700; cursor: pointer; }
+
+.rr-filtri__sezione { margin: 0 0 1.1rem; padding: 0; border: none; min-width: 0; }
+.rr-filtri__sezione + .rr-filtri__sezione { padding-top: 1.1rem; border-top: 1px solid var(--rr-border); }
+.rr-filtri__sezione legend { margin-bottom: 0.6rem; padding: 0; font-size: 0.85rem; font-weight: 700; color: var(--rr-primary); }
+
+.rr-check { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.45rem; font-size: 0.9rem; cursor: pointer; }
+.rr-check input { flex: 0 0 auto; width: 1rem; height: 1rem; accent-color: var(--rr-primary); }
+.rr-check--disattivo { color: var(--rr-text-muted); cursor: not-allowed; }
+.rr-check--disattivo input { cursor: not-allowed; }
+.rr-check--separata { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px dashed var(--rr-border); }
+
+.rr-filtri__nota { margin: 0.3rem 0 0; font-size: 0.78rem; line-height: 1.35; color: var(--rr-text-muted); }
+
+.rr-filtri__azioni { display: flex; flex-direction: column; gap: 0.6rem; }
+.rr-filtri__azioni .rr-btn { text-align: center; }
+
+/* ---------- Barra sopra i risultati: conteggio e ordinamento ---------- */
+
+.rr-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1rem;
+    margin-bottom: 0.5rem;
+}
+.rr-barra__totale { font-weight: 700; }
+.rr-barra__nota { margin-bottom: 0.6rem; font-size: 0.8rem; color: var(--rr-text-muted); }
+
+.rr-ordina { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.rr-ordina__etichetta { font-size: 0.85rem; color: var(--rr-text-muted); }
+
+.rr-ordina__voce {
+    padding: 0.3rem 0.9rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--rr-primary);
+    text-decoration: none;
+    background: var(--rr-card);
+    border: 2px solid var(--rr-border);
+    border-radius: 999px;
+}
+a.rr-ordina__voce:hover { border-color: var(--rr-primary); }
+.rr-ordina__voce--attiva { color: #fff; background: var(--rr-primary); border-color: var(--rr-primary); }
+.rr-ordina__voce--disattiva { color: var(--rr-text-muted); opacity: 0.6; cursor: not-allowed; }
+
+.rr-barra + .rr-grid,
+.rr-barra__nota + .rr-grid { margin-top: 1.2rem; }
+
+/* ---------- Numeri di pagina ---------- */
+
+.rr-paginazione { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 2rem; }
+
+.rr-paginazione a,
+.rr-paginazione span {
+    min-width: 2.4rem;
+    padding: 0.45rem 0.8rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    color: var(--rr-text);
+    text-decoration: none;
+    background: var(--rr-card);
+    border: 2px solid var(--rr-border);
+    border-radius: 999px;
+}
+.rr-paginazione a:hover { border-color: var(--rr-primary); }
+.rr-paginazione [aria-current] { color: #fff; background: var(--rr-primary); border-color: var(--rr-primary); }
+.rr-paginazione [aria-disabled] { color: var(--rr-text-muted); opacity: 0.6; }
+
+/* Schermi piccoli: i filtri vanno sopra i risultati e si possono chiudere */
+@media (max-width: 900px) {
+    .rr-catalogo {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "ricerca"
+            "filtri"
+            "risultati";
+    }
+    .rr-filtri > summary { display: block; }
+    .rr-filtri[open] > summary { margin-bottom: 1rem; }
+}
 
 @media (max-width: 768px) {
     /* La barra diventa una colonna di campi */

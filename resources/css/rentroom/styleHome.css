@@ -1,6 +1,7 @@
 /* =============================================
    RENTROOM — styleHome.css
-   Stili della home: pulsanti, barra di ricerca, card degli annunci e carosello.
+   Stili della home: parte alta, titoli di sezione, card di chi cerca casa e carosello.
+   (Pulsanti, barra di ricerca e card degli annunci sono in styleComponenti.css.)
    Usa le variabili --rr-* definite in styleLayout.css.
    ============================================= */
 
@@ -47,58 +48,7 @@
 .rr-section-title { margin-bottom: 1.2rem; font-size: 1.5rem; font-weight: 700; }
 /* .rr-empty { color: var(--rr-text-muted); }
  */
-/* ---------- Card degli annunci ---------- */
-
-.rr-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 1.5rem;
-}
-
-.rr-card {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: var(--rr-card);
-    border: 1px solid var(--rr-border);
-    border-radius: 16px;
-    box-shadow: var(--rr-shadow);
-}
-
-/* Segnaposto dell'immagine (le immagini arriveranno più avanti) */
-.rr-card__media {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 160px;
-    font-size: 3.5rem;
-    color: #b7a9ee;
-    background: linear-gradient(135deg, var(--rr-primary-light), #d9d1f7);
-}
-
-.rr-card__tag,
-.rr-card__badge {
-    position: absolute;
-    top: 0.7rem;
-    padding: 0.2rem 0.7rem;
-    font-size: 0.75rem;
-    font-weight: 700;
-    color: var(--rr-text);
-    background: #fff;
-    border-radius: 999px;
-}
-.rr-card__tag { left: 0.7rem; }
-.rr-card__badge { right: 0.7rem; border: 2px solid var(--rr-text); }
-
-.rr-card__body { display: flex; flex-direction: column; gap: 0.25rem; padding: 1rem 1.2rem 1.2rem; }
-.rr-card__place { font-size: 1.05rem; font-weight: 700; }
-.rr-card__meta { font-size: 0.85rem; color: var(--rr-text-muted); }
-
-.rr-card__price { margin-top: 0.4rem; font-size: 1.2rem; font-weight: 700; color: var(--rr-primary); }
-.rr-card__price small { font-size: 0.8rem; font-weight: 400; color: var(--rr-text-muted); }
-.rr-card__note { margin-left: 0.4rem; font-size: 0.75rem; font-weight: 600; color: #49b232; }
-.rr-card__note--no { color: var(--rr-text-muted); }
+/* Le card degli annunci (.rr-grid, .rr-card) sono in styleComponenti.css: le usa anche il catalogo. */
 
 /* ---------- Card di chi cerca casa ---------- */
 

@@ -10,7 +10,7 @@
     @endsection
 
     @section('content')
-        
+
     {{-- ======================= PROPRIETARIO ======================= --}}
     @if ($utente?->isProprietario())
 
@@ -20,8 +20,8 @@
             </x-rentroom.pulsante>
 
             <p class="rr-hero__or">Oppure controlla chi sta cercando casa in questo momento…</p>
-            <x-rentroom.pulsante route="rentroom.bacheche.cercasi" class="rr-btn--outline">
-                Bacheca cercasi
+            <x-rentroom.pulsante route="rentroom.richieste.index" class="rr-btn--outline">
+                Richieste degli studenti
             </x-rentroom.pulsante>
         </section>
 
@@ -61,16 +61,16 @@
             <p class="rr-hero__or">oppure…</p>
             <h2 class="rr-hero__title">Cerca una sistemazione</h2>
 
-            <x-rentroom.search-bar :poli="$poli" />
+            <x-rentroom.search-bar :poli="$poli" :zone="$zone" />
 
             <x-rentroom.pulsante route="rentroom.annunci.index" class="rr-btn--outline">
                 Vedi tutti gli annunci
             </x-rentroom.pulsante>
 
             @if ($utente)
-                <p class="rr-hero__or">Oppure controlla chi sta cercando un coinquilino o un subentro in questo momento…</p>
-                <x-rentroom.pulsante route="rentroom.bacheche.affittasi" class="rr-btn--outline">
-                    Bacheca affittasi
+                <p class="rr-hero__or">Oppure controlla chi sta cercando casa in questo momento…</p>
+                <x-rentroom.pulsante route="rentroom.richieste.index" class="rr-btn--outline">
+                    Richieste degli studenti
                 </x-rentroom.pulsante>
             @endif
         </section>
@@ -98,5 +98,3 @@
     @endif
 
     @endsection
-
-
