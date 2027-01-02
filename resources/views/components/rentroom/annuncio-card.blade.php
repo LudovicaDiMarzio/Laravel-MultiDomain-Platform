@@ -1,5 +1,6 @@
 {{-- Card di un annuncio che offre un alloggio (offerta, coinquilino, subentro): la stessa nella home e nel catalogo.
-     Per ora non è cliccabile: il dettaglio arriverà. L'immagine per ora è un segnaposto. --}}
+     È cliccabile: il link del titolo si estende su tutta la card (vedi .rr-card__link in styleComponenti.css). 
+     L'immagine per ora è un segnaposto. --}}
 @props([
     'annuncio', // l'Annuncio, con la relazione "appartamento.stanze" già caricata
     'poli' => null, // tutti i poli (facoltativo): se c'è, la card mostra la distanza dal polo vicino
@@ -32,7 +33,11 @@
     </div>
 
     <div class="rr-card__body">
-        <h3 class="rr-card__title">{{ $annuncio->titolo }}</h3>
+        <h3 class="rr-card__title">
+            <a href="{{ route('rentroom.annunci.show', $annuncio) }}" class="rr-card__link">
+                {{ $annuncio->titolo }}
+            </a>
+        </h3>
 
         <p class="rr-card__place">{{ $luogo ?: "L'Aquila" }}</p>
 

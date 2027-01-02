@@ -28,6 +28,13 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
     // Non è in un gruppo "auth": il permesso (AnnuncioPolicy::vedeCatalogo) lo controlla il controller.
     Route::get('annunci', [CatalogoController::class, 'index'])->name('annunci.index');
 
+    // Dettaglio di un annuncio con alloggio: pubblico anche questo (gli ospiti vedono una versione ridotta).
+    // whereNumber: {annuncio} accetta solo cifre, così non si confonde con le rotte "annunci/nuovo/..." e non
+    // risponde ad indirizzi senza senso. Il permesso (AnnuncioPolicy::vedi) lo controlla il controller.
+    Route::get('annunci/{annuncio}', [CatalogoController::class, 'show'])
+        ->whereNumber('annuncio')
+        ->name('annunci.show');
+
     // Ospiti: accessibili solo a chi NON è autenticato.
     // Se in futuro si aggiunge il guard dell'amministatore, va elencato qui: guest:rentroom,amministratore
     Route::middleware('guest:rentroom')->group(function () {

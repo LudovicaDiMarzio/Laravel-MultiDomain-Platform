@@ -1,13 +1,15 @@
 /**
  * Mappe di RentRoom (Leaflet con le mappe di OpenStreetMap).
  *
- * Per ora gestisce una sola modalità, la "selezione": nel form dell'appartamento chi pubblica mette un segnaposto
- * sulla mappa e le coordinate finiscono nei due campi nascosti del form. Le altre modalità (mostrare uno o
- * più appartamenti nel dettaglio e nel catalogo) si aggiungeranno qui, riusando le costanti e la
+ * Due modalità:
+ * - "selezione": nel form dell'appartamento chi pubblica mette un segnaposto sulla mappa e le coordinate
+ *   finiscono nei due campi nascosti del form;
+ * - "vista": nel dettaglio di un annuncio si mostra, in sola lettura, dov'è l'appartamento.
+ * Un'eventuale mappa del catalogo (più appartamenti) si aggiungerebbe qui, riusando le costanti e la
  * configurazione dei tile.
  *
  * Non va incluso a mano nelle pagine: lo carica layout.js solo quando nella pagina c'è un elemento
- * [data-mappa-selezione] (vedi il componente rentroom/campo-posizione).
+ * [data-mappa-selezione] (vedi il componente rentroom/campo-posizione) oppure [data-mappa-vista].
  */
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
@@ -40,6 +42,16 @@ const DECIMALI_DB = 7;
 
 /** Cifre decimali mostrate all'utente (circa un metro). */
 const DECIMALI_VISTA = 5;
+
+/**
+ * Aggiunge alla mappa lo sfondo di OpenStreetMap (con l'attribuzione richiesta).
+ *
+ * @param {L.Map} mappa
+ * @returns {void}
+ */
+const aggiungiSfondo = (mappa) => {
+    L.tileLayer(URL_TILE, { maxZoom: 19, attribution: ATTRIBUZIONE }).addTo(mappa);
+};
 
 /**
  * Legge due numeri da due campi; restituisce null se uno dei due manca o non è un numero.
@@ -86,7 +98,7 @@ export const creaMappaSelezione = (contenitore) => {
         zoom: iniziale ? ZOOM_PIN : ZOOM_CITTA,
     });
 
-    L.tileLayer(URL_TILE, { maxZoom: 19, attribution: ATTRIBUZIONE }).addTo(mappa);
+    aggiungiSfondo(mappa);
 
     /** @type {L.Marker|null} */
     let pin = null;
@@ -149,5 +161,34 @@ export const creaMappaSelezione = (contenitore) => {
     return mappa;
 };
 
+/**
+ * Trasforma un elemento [data-mappa-vista] in una mappa di sola lettura con il segnaposto dell'appartamento.
+ *
+ * L'elemento porta le coordinate negli attributi data-lat e data-lng. La rotellina del mouse non cambia lo
+ * zoom: in una pagina che si scorre, una mappa che lo ruba mentre si scorre dà solo fastidio (i pulsanti + e -
+ * e il doppio clic funzionano).
+ *
+ * @param {HTMLElement} area
+ * @returns {L.Map|null} la mappa creata, o null se mancano le coordinate
+ */
+export const creaMappaVista = (area) => {
+    const { lat, lng } = area.dataset;
+
+    if (!lat || !lng || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng))) {
+        return null;
+    }
+
+    const posizione = [Number(lat), Number(lng)];
+    const mappa = L.map(area, { center: posizione, zoom: ZOOM_PIN, scrollWheelZoom: false });
+
+    aggiungiSfondo(mappa);
+
+    // interactive/keyboard false: il segnaposto è solo un disegno, non deve prendere il focus né reagire ai clic.
+    L.marker(posizione, { interactive: false, keyboard: false }).addTo(mappa);
+
+    return mappa;
+};
+
 // Il modulo viene caricato quando la pagina è già pronta: si inizializzano subito tutte le mappe presenti.
 document.querySelectorAll('[data-mappa-selezione]').forEach(creaMappaSelezione);
+document.querySelectorAll('[data-mappa-vista]').forEach(creaMappaVista);

@@ -19,7 +19,7 @@ enum TipologiaAlloggio: string
     public function etichetta(): string
     {
         return match ($this) {
-            self::AppartamentoIntero => 'Appartamento intero',
+            self::AppartamentoIntero => 'Appartamento',
             self::Stanza => 'Stanza',
             self::PostoLetto => 'Posto letto',
         };

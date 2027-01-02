@@ -4,12 +4,14 @@ namespace App\Policies\RentRoom;
 
 use App\Models\RentRoom\Annuncio;
 use App\Models\RentRoom\Enums\StatoAnnuncio;
+use App\Models\RentRoom\Enums\TipoAnnuncio;
 use App\Models\RentRoom\Utente;
+use Illuminate\Auth\Access\Response;
 
 /**
  * Chi può fare cosa sugli annunci.
  * Nota: Laravel associa da solo la Policy al Model Annuncio. I permessi sono applicati
- * dai controller con il middlware "can:" (vedi middleware() nei controller)
+ * dai controller con il middleware "can:" (vedi middleware() nei controller)
  * 
  * Le Policy rispondono a "questo utente può eseguire questa operazione su questo annuncio?". 
  * Non decidono quali annunci compaiono in un elenco (lo fa la query del controller, con gli scope)
@@ -53,6 +55,37 @@ class AnnuncioPolicy
     public function vedeRichieste(Utente $utente): bool
     {
         return $utente->isStudente() || $utente->isProprietario();
+    }
+
+    /**
+     * La pagina di dettaglio di un annuncio con alloggio è pubblica: la vedono anche gli ospiti (con meno informazioni, 
+     * lo decide la vista). Un annuncio non attivo (in approvazione, scaduto, chiuso, rifiutato) lo vedono solo
+     * l'autore ed il proprietario dell'appartamento, che deve poterlo valutare dalla pagina delle approvazioni.
+     * 
+     * Per tutti gli altri la risposta è 404 - Not Found (e non 403 - Forbidden): chi non può vedere un annuncio non 
+     * deve nemmeno sapere che esiste. Lo stesso vale per i "cercasi alloggio", che non hanno una pagina di dettaglio
+     * (si leggono per intero nella bacheca delle richieste).
+     * Nota: "?Utente" fa arrivare qui anche gli ospiti, con $utente = null (vedi vedeCatalogo()).
+     * 
+     * @param Utente|null $utente
+     * @param Annuncio $annuncio
+     * @return bool|Response
+     */
+    public function vedi(?Utente $utente, Annuncio $annuncio): bool|Response
+    {
+        if ($annuncio->tipo === TipoAnnuncio::RicercaAlloggio) {
+            return Response::denyAsNotFound();
+        }
+
+        if ($annuncio->isAttivo()) {
+            return true;
+        }
+
+        if ($utente !== null && ($this->isAutore($utente, $annuncio) || $this->isProprietarioDellAppartamento($utente, $annuncio))) {
+            return true;
+        }
+
+        return Response::denyAsNotFound();
     }
 
     /**

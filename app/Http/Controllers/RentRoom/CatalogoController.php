@@ -14,8 +14,9 @@ use Illuminate\View\View;
 
 /**
  * Catalogo degli alloggi: gli annunci attivi che offrono un alloggio (offerte, coinquilini, subentri),
- * con ricerca, filtri e ordinamento. Non applica regole di business: compone la query con gli scope di
- * Annuncio in base ai filtri validati da CatalogoRequest.
+ * con ricerca, filtri e ordinamento e la pagina di dettaglio di un singolo annuncio. Non applica regole di 
+ * business: compone la query con gli scope di Annuncio in base ai filtri validati da CatalogoRequest e 
+ * lascia i permessi alla policy.
  */
 class CatalogoController extends Controller
 {
@@ -93,6 +94,42 @@ class CatalogoController extends Controller
             'ordiniNonDisponibili' => $polo ? [] : [
                 'vicinanza' => 'Scegli un polo universitario nella barra di ricerca per ordinare gli annunci per vicinanza.',
             ],
+        ]);
+    }
+
+    /**
+     * Mostra il dettaglio di un annuncio con alloggio (offerta, ricerca coinquilino, subentro).
+     * Come index(), la rotta è pubblica: l'utente si cerca sul guard del modulo ed il permesso si controlla con 
+     * Gate::forUser(). Se authorize() non concede, l'eccezione diventa una pagina 404 (vedi AnnuncioPolicy::vedi()).
+     * 
+     * Agli ospiti la vista non mostra indirizzo e mappa: per loro non si passano nemmeno, altrimenti le coordinate
+     * resterebbero leggibili nel sorgente della pagina anche con il riquadro nascosto.
+     * 
+     * @param Annuncio $annuncio caricato da Laravel dall'id nell'indirizzo (route model binding)
+     * @return View
+     */
+    // TODO: DA APPROFONDIRE QUESTO METODO
+    public function show(Annuncio $annuncio): View
+    {
+        $utente = Auth::guard('rentroom')->user(); // null per un ospite
+
+        Gate::forUser($utente)->authorize('vedi', $annuncio);
+
+        // Tutto quello che serve alla pagina, in poche query: autore, appartamento e le sue stanze (in ordine fisso).
+        $annuncio->load(['autore', 'appartamento.stanze' => fn ($stanze) => $stanze->orderBy('id')]);
+
+        // "Torna agli annunci": se si arriva dal catalogo si torna alla stessa pagina con gli stessi filtri (l'indirizzo
+        // precedente li contiene), altrimenti (home, link diretto, altra pagina) al catalogo senza filtri.
+        // Si confronta il perscorso e non l'inizio dell'indirizzo: "annunci/7" comincia come "annunci" ma è un dettaglio.
+        $catalogo = route('rentroom.annunci.index');
+        $precedente = url()->previous($catalogo);
+        $tornaA = parse_url($precedente, PHP_URL_PATH) === parse_url($catalogo, PHP_URL_PATH) ? $precedente : $catalogo;
+
+        return view('rentroom.annunci.show', [
+            'annuncio' => $annuncio,
+            'utente' => $utente,
+            'vicinanza' => $annuncio->appartamento->poloVicino(PoloUniversitario::orderBy('nome')->get()),
+            'tornaA' => $tornaA,
         ]);
     }
 }

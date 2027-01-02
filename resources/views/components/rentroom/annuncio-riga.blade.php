@@ -16,13 +16,6 @@
     // scadenza passata. Per un annuncio in approvazione la scadenza è il termine entro cui il proprietario
     // deve rispondere: la durata della pubblicazione parte solo quando lui approva.
     $scaduto = ! $archiviato && $annuncio->isScaduto();
-    $classeStato = $scaduto ? 'scaduto' : str_replace('_', '-', $annuncio->stato->value);
-
-    $etichettaStato = match (true) {
-        $scaduto && $inApprovazione => 'Richiesta scaduta',
-        $scaduto => 'Scaduto',
-        default => $annuncio->stato->etichetta(),
-    };
 
     $etichettaScadenza = match (true) {
         $inApprovazione && $scaduto => 'Richiesta scaduta il',
@@ -54,9 +47,7 @@
     <div class="rr-row__main">
         <div class="rr-row__heading">
             <h2 class="rr-row__title">{{ $annuncio->titolo }}</h2>
-            <span class="rr-status rr-status--{{ $classeStato }}">
-                {{ $etichettaStato }}
-            </span>
+            <x-rentroom.stato-annuncio :annuncio="$annuncio" />
         </div>
 
         <p class="rr-row__meta">

@@ -314,20 +314,20 @@
 
 /* ---------- Mappa per scegliere la posizione (componente rentroom/campo-posizione) ---------- */
 
-   .rr-campo-mappa { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 1.2rem; }
-   .rr-campo-mappa__titolo { font-weight: 600; }
-   .rr-campo-mappa__stato { font-size: 0.85rem; color: var(--rr-text-muted); }
+.rr-campo-mappa { display: flex; flex-direction: column; gap: 0.4rem; margin-top: 1.2rem; }
+.rr-campo-mappa__titolo { font-weight: 600; }
+.rr-campo-mappa__stato { font-size: 0.85rem; color: var(--rr-text-muted); }
 
-   /* position + z-index creano un contesto a sé: i livelli interni di Leaflet (z-index fino a 1000)
-      non finiscono sopra la navbar, i menu e le finestre di dialogo. */
-   .rr-mappa {
-       position: relative;
-       z-index: 0;
-       height: 22rem;
-       border: 2px solid var(--rr-border);
-       border-radius: 12px;
-   }
-   .rr-mappa:focus-visible { outline: 3px solid var(--rr-primary); outline-offset: 2px; }
+/* position + z-index creano un contesto a sé: i livelli interni di Leaflet (z-index fino a 1000)
+    non finiscono sopra la navbar, i menu e le finestre di dialogo. */
+.rr-mappa {
+    position: relative;
+    z-index: 0;
+    height: 22rem;
+    border: 2px solid var(--rr-border);
+    border-radius: 12px;
+}
+.rr-mappa:focus-visible { outline: 3px solid var(--rr-primary); outline-offset: 2px; }
 
 /* ---------- Card degli annunci (home e catalogo) ---------- */
 
@@ -393,10 +393,28 @@
     border-radius: 999px;
 }
 
-.rr-card__price { margin-top: 0.4rem; font-size: 1.2rem; font-weight: 700; color: var(--rr-primary); }
+.rr-card__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.4rem; /* spazio tra "€ 642", "/ mese" e la nota */
+    margin-top: 0.4rem;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--rr-primary);
+}
 .rr-card__price small { font-size: 0.8rem; font-weight: 400; color: var(--rr-text-muted); }
-.rr-card__note { margin-left: 0.4rem; font-size: 0.75rem; font-weight: 600; color: #49b232; }
+.rr-card__note { font-size: 0.75rem; font-weight: 600; white-space: nowrap; color: #49b232; }
 .rr-card__note--no { color: var(--rr-text-muted); }
+
+/* ---- Card cliccabile ----
+   Il link è quello del titolo; il suo ::after si estende su tutta la card (che deve essere "position: relative"),
+   così si clicca ovunque senza JavaScript e senza mettere un <a> intorno a tutta la card. */
+.rr-card { position: relative; }
+.rr-card__link { color: inherit; text-decoration: none; }
+.rr-card__link::after { content: ''; position: absolute; inset: 0; }
+.rr-card:hover { border-color: var(--rr-primary); }
+.rr-card:has(.rr-card__link:focus-visible) { outline: 3px solid var(--rr-primary); outline-offset: 2px; }
 
 /* ---------- Pagina di ricerca: barra in alto, colonna dei filtri, risultati ---------- */
 
