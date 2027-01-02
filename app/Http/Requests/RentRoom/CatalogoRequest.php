@@ -70,7 +70,7 @@ class CatalogoRequest extends FormRequest
     {
         throw new HttpResponseException(
             redirect()->route('rentroom.annunci.index')
-                ->with('errore', 'Alcuni filtri indicati non erano validi: li abbiamo azzerati.')
+                ->with('errore', 'Alcuni filtri indicati non erano validi: sono stati azzerati.')
         );
     }
 }

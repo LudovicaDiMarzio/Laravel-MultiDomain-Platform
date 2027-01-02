@@ -25,7 +25,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * - aperto: in corso e non scaduto;
  * - attivo: stato attivo e non scaduto.
  * 
- * Gli ultimi scope (nelLuogo, nelPrezzo, disponibileEntro, vicinoAPolo, ordinaPer) sono dei filtri del catalogo.
+ * Gli scope nelLuogo, nelPrezzo, disponibileEntro, vicinoAPolo e ordinaPer sono i filtri del catalogo;
+ * nelleTipologie, piuRecentiDi e ordinaRichiestePer sono quelli della bacheca delle richieste.
  */
 class Annuncio extends Model
 {
@@ -44,6 +45,14 @@ class Annuncio extends Model
      */
     public const ORDINAMENTI = ['recenti', 'prezzo_asc', 'prezzo_desc', 'vicinanza'];
     
+    /**
+     * Ordinamenti possibili della bacheca delle richieste (li usano la Form Request e scopeOrdinaRichiestePer()).
+     * "disponibilita": prima chi cerca subito, poi chi cerca per le date più vicine.
+     * 
+     * @var list<string>
+     */
+    public const ORDINAMENTI_RICHIESTE = ['recenti', 'disponibilita'];
+
     /**
      * Opzioni del filtro di disponibilità del catalogo: chiave => giorni da oggi.
      * "subito" (0 giorni) significa già disponibile; le altre includono anche gli annunci già disponibili.
@@ -212,6 +221,17 @@ class Annuncio extends Model
     public function isAttivo(): bool 
     {
         return $this->stato === StatoAnnuncio::Attivo && ! $this->isScaduto();
+    }
+
+    /**
+     * Indica se l'alloggio (offerto o cercato) è disponibile da subito: nessuna data indicata, oppure data
+     * già arrivata. È la stessa regola di scopeDisponibileEntro(0).
+     * 
+     * @return bool
+     */
+    public function isDisponibileSubito(): bool
+    {
+        return $this->disponibile_dal === null || $this->disponibile_dal->lte(today());
     }
 
     // ------------------------------------------------------------------
@@ -480,6 +500,65 @@ class Annuncio extends Model
             // Prima gli annunci con prezzo, poi quelli senza, in entrambe le direzioni.
             $query->orderByRaw('prezzo_mensile IS NULL')
                 ->orderBy('prezzo_mensile', $ordine === 'prezzo_asc' ? 'asc' : 'desc');
+        }
+
+        $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    // ------------------------------------------------------------------
+    // Filtri della bacheca delle richieste (Annuncio::attivi()->ricerche()->nelleTipologie(...)->...)
+    // ------------------------------------------------------------------
+
+    /**
+     * Richieste che andrebbero bene per una delle tipologie scelte. Chi non ha identificato una tipologia
+     * ("nessuna preferenza") accetta qualsiasi alloggio, quindi compare sempre.
+     * 
+     * @param Builder<Annuncio> $query
+     * @param list<string> $tipologie valori di TipologiaAlloggio; vuoto = nessun filtro
+     * @return void
+     */
+    public function scopeNelleTipologie(Builder $query, array $tipologie = []): void 
+    {
+        if ($tipologie === []) {
+            return;
+        }
+
+        $query->where(fn (Builder $gruppo) => $gruppo
+            ->whereIn('tipologia', $tipologie)
+            ->orWhereNull('tipologia'));
+    }
+
+    /**
+     * Annunci che nell'ordine "più recenti prima" vengono prima di quello indicato. Contarli dice in quale
+     * pagina dell'elenco si trova l'annuncio. Stesso ordine di scopeOrdinaRichiestePer(): data di creazione, poi id.
+     * 
+     * @param Builder<Annuncio> $query
+     * @param Annuncio $annuncio
+     * @return void
+     */
+    public function scopePiuRecentiDi(Builder $query, Annuncio $annuncio): void
+    {
+        $query->where(fn (Builder $gruppo) => $gruppo
+            ->where('created_at', '>', $annuncio->created_at)
+            ->orWhere(fn (Builder $pari) => $pari
+                ->where('created_at', $annuncio->created_at)
+                ->where('id', '>', $annuncio->id)));
+    }
+
+    /**
+     * Ordina le richieste. A parità di criterio, le più recenti vengono prima (così l'ordine è stabile).
+     * 
+     * @param Builder<Annuncio> $query
+     * @param string $ordine uno dei valori di self::ORDINAMENTI_RICHIESTE; un valore sconosciuto vale "recenti"
+     * @return void
+     */
+    public function scopeOrdinaRichiestePer(Builder $query, string $ordine): void
+    {
+        if ($ordine === 'disponibilita') {
+            // Senza data = subito: "disponibile_dal IS NOT NULL" vale 0 per quelle e 1 per le altre, quindi vengono prima.
+            // Le date già passate sono le più basse, perciò seguono subito dopo.
+            $query->orderByRaw('disponibile_dal IS NOT NULL')
+                ->orderBy('disponibile_dal');
         }
 
         $query->orderByDesc('created_at')->orderByDesc('id');

@@ -77,7 +77,7 @@
 
         {{-- Ospite: alloggi che si liberano a breve. Studente: offerte che possono interessare. --}}
         @php
-            $titolo = $utente ? 'Offerte che possono interessarti...' : 'Alloggi che si liberano a breve...';
+            $titolo = $utente ? 'Offerte che possono interessarti...' : 'Alloggi disponibili a breve...';
             $annunci = $utente ? $consigliate : $inArrivo;
         @endphp
 

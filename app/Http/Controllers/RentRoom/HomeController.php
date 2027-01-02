@@ -35,9 +35,9 @@ class HomeController extends Controller
             return view('rentroom.index', [
                 'utente' => $utente,
                 'ricerche' => Annuncio::attivi()->ricerche()
-                    ->with('autore')
+                    ->with(['autore', 'poloPreferito']) // la card mostrerà chi cerca e vicino a quale polo
                     ->latest()
-                    ->limit(8)
+                    ->limit(10)
                     ->get(),
             ]);
         }
@@ -51,14 +51,16 @@ class HomeController extends Controller
         ];
 
         if ($utente === null) {
-            // "Alloggi che si liberano a breve": i primi che diventeranno disponibili da oggi in poi.
-            // La scadenza e la data si confrontano con la colonna (usiamo gli indici).
-            // TODO: gli annunci già disponibili (disponibile_dal passata o vuota) non compaiono qui: decidere se
-            // mostrarli come "disponibili subito" in una sezione a parte.
+            // "Alloggi disponibili a breve": quelli già liberi (senza data o con data già passata) e quelli che
+            // si liberano entro 3 mesi. Prima quelli già liberi, poi gli altri per data di disponibilità.
+            // "disponibile_dal IS NON NULL" vale 0 per chi non ha una data e 1 per gli altri: così quelli liberi
+            // subito vengono per primi. A parità, i più recenti(latest).
             $dati['inArrivo'] = Annuncio::attivi()->conAlloggio()
                 ->with('appartamento.stanze')
-                ->where('disponibile_dal', '>=', today()->toDateString()) //TODO: la data di disponibilità può essere precedente a oggi!!!
+                ->disponibileEntro(Annuncio::DISPONIBILITA_FILTRI['3_mesi'])
+                ->orderByRaw('disponibile_dal IS NOT NULL')
                 ->orderBy('disponibile_dal')
+                ->latest()
                 ->limit(4)
                 ->get();
         } else {

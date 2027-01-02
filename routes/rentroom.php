@@ -14,6 +14,7 @@ use App\Http\Controllers\RentRoom\AppartamentoController;
 use App\Http\Controllers\RentRoom\ApprovazioneAnnunciController;
 use App\Http\Controllers\RentRoom\MieiAnnunciController;
 use App\Http\Controllers\RentRoom\OffertaAlloggioController;
+use App\Http\Controllers\RentRoom\RichiesteController;
 use App\Http\Middleware\RicordaProvenienzaForm;
 use Illuminate\Support\Facades\Route;
 
@@ -116,6 +117,9 @@ Route::prefix('rentroom')->name('rentroom.')->group(function () {
         Route::get('approvazioni', [ApprovazioneAnnunciController::class, 'index'])->name('approvazioni.index');
         Route::post('annunci/{annuncio}/approva', [ApprovazioneAnnunciController::class, 'approva'])->name('annunci.approva');
         Route::post('annunci/{annuncio}/rifiuta', [ApprovazioneAnnunciController::class, 'rifiuta'])->name('annunci.rifiuta');
+
+        // ---- Bacheca delle richieste degli studenti: studenti e proprietari (policy vedeRichieste).
+        Route::get('richieste', [RichiesteController::class, 'index'])->name('richieste.index');
     });
 
 });

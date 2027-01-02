@@ -6,7 +6,7 @@
 
 @section('content')
 
-    <x-rentroom.catalogo-layout :action="route('rentroom.annunci.index')">
+    <x-rentroom.catalogo-layout :action="route('rentroom.annunci.index')" :sort="$filtri['sort'] ?? null">
 
         {{-- Barra di ricerca (la stessa della home), con i valori già scelti --}}
         <x-slot:ricerca>

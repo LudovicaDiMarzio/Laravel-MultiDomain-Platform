@@ -10,7 +10,6 @@ use App\Models\RentRoom\PoloUniversitario;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
 /**
@@ -50,10 +49,7 @@ class CatalogoController extends Controller
         // TODO: approfondisci Gate::forUser
         if (Gate::forUser($utente)->denies('vedeCatalogo', Annuncio::class)) {
             // Solo i proprietari arrivano qui: il loro "catalogo" è la bacheca delle richieste.
-            // Provvisorio: finché la bacheca non esiste si torna alla home.
-            return redirect()->to(
-                Route::has('rentroom.richieste.index') ? route('rentroom.richieste.index') : route('rentroom.home')
-            );
+            return redirect()->route('rentroom.richieste.index');
         }
 
         $filtri = $request->validated();

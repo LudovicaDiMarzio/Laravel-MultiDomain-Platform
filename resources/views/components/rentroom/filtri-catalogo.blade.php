@@ -23,11 +23,6 @@
     ];
 @endphp
 
-{{-- Mantiene l'ordinamento scelto quando si cambiano i filtri (se l'utente non ne ha scelto uno non si invia nulla) --}}
-@if (! empty($valori['sort']))
-    <input type="hidden" name="sort" value="{{ $valori['sort'] }}">
-@endif
-
 <fieldset class="rr-filtri__sezione">
     <legend>Tipo di annuncio</legend>
     @foreach (TipoAnnuncio::conAlloggio() as $tipo)
@@ -67,7 +62,3 @@
     @endforeach
 </fieldset>
 
-<div class="rr-filtri__azioni">
-    <button type="submit" class="rr-btn rr-btn--primary rr-btn--small">Applica filtri</button>
-    <a href="{{ route('rentroom.annunci.index') }}" class="rr-btn rr-btn--small">Azzera filtri</a>
-</div>
